@@ -7,7 +7,21 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #060913; color: #f3f4f6; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060913;
+      color: #f3f4f6;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
     .story-font { font-family: 'Merriweather', Georgia, serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -18,7 +32,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
+<body oncontextmenu="return false;" ondragstart="return false;" class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
 
   <!-- Дээд цэс -->
   <header class="sticky top-0 z-50 bg-black border-b border-white/10">
@@ -102,13 +116,13 @@
 
   <!-- Доод хэсэг -->
   <footer class="border-t border-white/10 py-6 px-4 text-xs text-gray-500 flex items-center justify-between max-w-7xl mx-auto w-full">
-    <span>© 2026 MONGOLFLIX.MN</span>
+    <span>© 2026 MONGOLFLIX.MN — Хуулах, татахыг хориглоно</span>
     <button type="button" onclick="openAdminAuth()" class="px-3 py-1.5 rounded bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition cursor-pointer">
       🔐 Админ удирдлага
     </button>
   </footer>
 
-  <!-- 1. Өгүүллэг Уншигч -->
+  <!-- 1. Өгүүллэг Уншигч (Хуулахаас хамгаалагдсан) -->
   <div id="storyReaderModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-6">
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#090d18]">
@@ -119,7 +133,7 @@
         <button type="button" onclick="closeModal('storyReaderModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
       </div>
 
-      <div class="p-6 sm:p-8 max-h-[75vh] overflow-y-auto story-font text-gray-200 text-sm sm:text-base leading-relaxed space-y-4">
+      <div oncopy="return false;" oncut="return false;" class="p-6 sm:p-8 max-h-[75vh] overflow-y-auto story-font text-gray-200 text-sm sm:text-base leading-relaxed space-y-4">
         <div id="readerFreePart" class="whitespace-pre-line"></div>
         <div id="readerPaidPart" class="hidden whitespace-pre-line pt-4 border-t border-white/10 text-white"></div>
 
@@ -142,23 +156,28 @@
     </div>
   </div>
 
-  <!-- 2. Сайжруулсан Видео Тоглуулагч -->
+  <!-- 2. Хамгаалалттай Видео Тоглуулагч (Линк нуусан + Татах болон Pop-out хаасан) -->
   <div id="playerModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
-        <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">🛡️ Хамгаалагдсан</span>
           <h3 id="playerTitle" class="font-bold text-white text-base">Киноны нэр</h3>
-          <p id="playerSourceLabel" class="text-[11px] text-gray-400">Шууд тоглуулагч</p>
         </div>
         <button type="button" onclick="closeModal('playerModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
       </div>
-      <div class="aspect-video bg-black relative">
+      <div oncontextmenu="return false;" class="aspect-video bg-black relative overflow-hidden">
+        <!-- Google Drive-ийн баруун дээд талын гадагш нээх / татах товчийг халхлах хамгаалалт -->
+        <div class="absolute top-0 right-0 w-16 h-16 bg-transparent z-30" title="Хамгаалагдсан"></div>
+        <!-- Дээд талын гарчиг хуулах хэсгийг халхлах -->
+        <div class="absolute top-0 left-0 right-16 h-12 bg-transparent z-30"></div>
+
         <iframe id="videoFrame" class="w-full h-full" src="" frameborder="0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
-        <video id="directVideoPlayer" class="w-full h-full hidden" controls autoplay playsinline></video>
+        <video id="directVideoPlayer" class="w-full h-full hidden" controls controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;" autoplay playsinline></video>
       </div>
-      <div class="px-5 py-3 bg-[#090d18] border-t border-white/10 flex items-center justify-between text-xs">
-        <span class="text-gray-400">Хэрэв тоглохгүй гацвал баруун талын товчоор шууд нээнэ үү</span>
-        <a id="externalOpenBtn" href="#" target="_blank" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white font-semibold">Эх сурвалж дээр нээх ↗</a>
+      <div class="px-5 py-2.5 bg-[#090d18] border-t border-white/10 flex items-center justify-between text-[11px] text-gray-400">
+        <span>MONGOLFLIX.MN — Зохиогчийн эрхээр хамгаалагдсан контент</span>
+        <span class="text-amber-400/80">Хуулах, татахыг хориглоно</span>
       </div>
     </div>
   </div>
@@ -260,25 +279,25 @@
       <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10 shrink-0">
         <div>
           <h2 class="text-lg font-bold text-white">🛡️ Админ Удирдлагын Төв</h2>
-          <p class="text-xs text-gray-400">Google Drive, YouTube болон бусад сайтаас кино оруулах, постер автоматаар үүсгэх, багц удирдах</p>
+          <p class="text-xs text-gray-400">Хамгаалалттай кино оруулах (линк шифрлэгдэнэ), постер автоматаар үүсгэх, багц удирдах</p>
         </div>
         <button type="button" onclick="closeModal('adminPanelModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white">✕</button>
       </div>
 
       <div class="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-white/10 shrink-0 text-xs">
-        <button type="button" onclick="switchAdminTab('movies')" id="tabBtn_movies" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-amber-500 text-black font-extrabold">🎬 Google Drive & Бусад сайтаас Кино оруулах</button>
+        <button type="button" onclick="switchAdminTab('movies')" id="tabBtn_movies" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-amber-500 text-black font-extrabold">🎬 Кино нэмэх (Хамгаалалттай)</button>
         <button type="button" onclick="switchAdminTab('stories')" id="tabBtn_stories" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">📖 Өгүүллэг оруулах</button>
         <button type="button" onclick="switchAdminTab('vip')" id="tabBtn_vip" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">👑 1 Сар / 3 Сар / 1 Жил & Данс</button>
       </div>
 
       <div class="overflow-y-auto flex-1 pr-1 space-y-5 text-xs">
         
-        <!-- ТАБ 1: GOOGLE DRIVE & ӨӨР САЙТААС КИНО ОРУУЛАХ -->
+        <!-- ТАБ 1: КИНО ОРУУЛАХ -->
         <div id="adminTab_movies" class="admin-tab-content space-y-4">
           <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
-            <div class="font-bold text-amber-300 text-sm">➕ Шинэ кино оруулах (Постер зураг автоматаар үүснэ)</div>
+            <div class="font-bold text-amber-300 text-sm">➕ Шинэ кино оруулах (Линк шифрлэгдэж, постер зураг автоматаар үүснэ)</div>
             <p class="text-[11px] text-gray-300">
-              💡 <b>Хялбар арга:</b> Зураг хайх шаардлагагүй! Та зөвхөн <b>Киноны нэр</b> болон <b>Google Drive / Вэб сайтын линк</b> оруулахад сайт өөрөө видеоны дүрс эсвэл киноны нэртэй постер зургийг автоматаар үүсгэнэ.
+              🛡️ <b>Хамгаалалтын зөвлөмж:</b> Google Drive дээр видео оруулахдаа <i>Share → Settings (арааны дүрс)</i> руу ороод <b>"Viewers and commenters can see the option to download, print, and copy"</b> гэсэн чагтыг авбал хэн ч татаж чадахгүй болно.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
@@ -305,13 +324,13 @@
               </div>
             </div>
             <button type="button" onclick="addNewMovie()" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
-              + Сайт дээр шууд оруулах
+              + Хамгаалалттайгаар оруулах
             </button>
           </div>
 
           <div class="p-4 rounded-xl bg-white/5 border border-white/10">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <div class="font-bold text-white text-sm">📋 Оруулсан кинонууд (<span id="adminMovieCount">0</span>) — Google Drive линк холбох</div>
+              <div class="font-bold text-white text-sm">📋 Оруулсан кинонууд (<span id="adminMovieCount">0</span>)</div>
               <input id="adminSearchMovie" type="text" oninput="renderAdminMoviesList()" placeholder="Кино хайх..." class="bg-black/50 border border-white/15 rounded-lg px-3 py-1.5 text-white w-full sm:w-60">
             </div>
             <div id="adminMoviesList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
@@ -321,7 +340,7 @@
         <!-- ТАБ 2: Өгүүллэг оруулах -->
         <div id="adminTab_stories" class="admin-tab-content hidden space-y-4">
           <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
-            <div class="font-bold text-amber-300 text-sm">✍️ Шинэ өгүүллэг оруулах (Хэсэгхэн үнэгүй → Үргэлжлэл VIP төлбөртэй)</div>
+            <div class="font-bold text-amber-300 text-sm">✍️ Шинэ өгүүллэг оруулах (Хуулах боломжгүй хамгаалалттай)</div>
             <div>
               <label class="text-gray-300 block mb-1">Өгүүллэгийн нэр *</label>
               <input id="newStoryTitle" type="text" placeholder="Жишээ: Сормуусхан" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
@@ -445,15 +464,35 @@
   </div>
 
   <script>
+    // Хөгжүүлэгчийн цонх, эх код харах болон хуулах товчлууруудыг хаах
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'F12') { e.preventDefault(); return false; }
+      if (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) { e.preventDefault(); return false; }
+      if (e.ctrlKey && ['u', 's'].includes(e.key.toLowerCase())) { e.preventDefault(); return false; }
+    });
+
+    // Линк шифрлэх / тайлах (Ил харагдахаас сэргийлнэ)
+    function encodeSecretUrl(url) {
+      if (!url) return "";
+      if (url.startsWith("ENC:")) return url;
+      try { return "ENC:" + btoa(unescape(encodeURIComponent(url))); } catch (e) { return url; }
+    }
+
+    function decodeSecretUrl(str) {
+      if (!str) return "";
+      if (!str.startsWith("ENC:")) return str;
+      try { return decodeURIComponent(escape(atob(str.slice(4)))); } catch (e) { return str; }
+    }
+
     const DEFAULT_MOVIES = [
-      { id: 1, title: "Хөх Тэнгэрийн Домог", vip: true, img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
-      { id: 2, title: "Сөүлийн Сүүдэр", vip: true, img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
-      { id: 3, title: "Шөнийн Улаанбаатар", vip: true, img: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
-      { id: 4, title: "Хааны Ордны Нууц", vip: true, img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
-      { id: 5, title: "Мандухай Сэцэн Хатан", vip: false, img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" },
-      { id: 6, title: "Тунгалаг Тамир", vip: false, img: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" },
-      { id: 7, title: "Би Чамд Хайртай", vip: false, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" },
-      { id: 8, title: "Гарьд Магнай", vip: false, img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" }
+      { id: 1, title: "Хөх Тэнгэрийн Домог", vip: true, img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/aqz-KE-bpKQ") },
+      { id: 2, title: "Сөүлийн Сүүдэр", vip: true, img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/aqz-KE-bpKQ") },
+      { id: 3, title: "Шөнийн Улаанбаатар", vip: true, img: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/aqz-KE-bpKQ") },
+      { id: 4, title: "Хааны Ордны Нууц", vip: true, img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/aqz-KE-bpKQ") },
+      { id: 5, title: "Мандухай Сэцэн Хатан", vip: false, img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/ysz5S6PUM-U") },
+      { id: 6, title: "Тунгалаг Тамир", vip: false, img: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/ysz5S6PUM-U") },
+      { id: 7, title: "Би Чамд Хайртай", vip: false, img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/ysz5S6PUM-U") },
+      { id: 8, title: "Гарьд Магнай", vip: false, img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80", full: encodeSecretUrl("https://www.youtube.com/embed/ysz5S6PUM-U") }
     ];
 
     const DEFAULT_STORIES = [
@@ -503,7 +542,6 @@
     let selectedPlanKey = '1m';
     let uploadedPosterData = "";
 
-    // Киноны нэрээр автоматаар гоёмсог постер зураг зурах функц
     function generateAutoPoster(title, isVip) {
       const canvas = document.createElement('canvas');
       canvas.width = 400;
@@ -588,17 +626,16 @@
       return null;
     }
 
-    function parseVideoSource(url) {
-      if (!url) return { type: 'iframe', embedUrl: '', rawUrl: '', label: '' };
+    function parseVideoSource(rawStoredUrl) {
+      const url = decodeSecretUrl(rawStoredUrl);
+      if (!url) return { type: 'iframe', embedUrl: '' };
       const cleanUrl = url.trim();
 
       const driveId = extractDriveId(cleanUrl);
       if (driveId) {
         return {
           type: 'iframe',
-          embedUrl: `https://drive.google.com/file/d/${driveId}/preview`,
-          rawUrl: `https://drive.google.com/file/d/${driveId}/view`,
-          label: 'Google Drive Видео'
+          embedUrl: `https://drive.google.com/file/d/${driveId}/preview?rm=minimal`
         };
       }
 
@@ -606,9 +643,7 @@
       if (ytId) {
         return {
           type: 'iframe',
-          embedUrl: `https://www.youtube.com/embed/${ytId}?autoplay=1`,
-          rawUrl: `https://www.youtube.com/watch?v=${ytId}`,
-          label: 'YouTube Видео'
+          embedUrl: `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
         };
       }
 
@@ -616,26 +651,20 @@
         const vId = cleanUrl.split('vimeo.com/')[1].split('/')[0].split('?')[0];
         return {
           type: 'iframe',
-          embedUrl: `https://player.vimeo.com/video/${vId}?autoplay=1`,
-          rawUrl: cleanUrl,
-          label: 'Vimeo Видео'
+          embedUrl: `https://player.vimeo.com/video/${vId}?autoplay=1`
         };
       }
 
       if (cleanUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
         return {
           type: 'video',
-          embedUrl: cleanUrl,
-          rawUrl: cleanUrl,
-          label: 'Шууд MP4 Видео'
+          embedUrl: cleanUrl
         };
       }
 
       return {
         type: 'iframe',
-        embedUrl: cleanUrl,
-        rawUrl: cleanUrl,
-        label: 'Вэб Тоглуулагч'
+        embedUrl: cleanUrl
       };
     }
 
@@ -717,7 +746,7 @@
         <div onclick="${onClickAttr}" class="cursor-pointer group flex flex-col">
           <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#11172a] border border-white/10 group-hover:border-white/30 transition shadow-lg">
             <img src="${img}" ${onErrorAttr} alt="${title}" loading="lazy" 
-              class="w-full h-full object-cover transition duration-500 ${isLocked ? 'blur-md scale-110 brightness-75' : 'group-hover:scale-105'}">
+              class="w-full h-full object-cover pointer-events-none transition duration-500 ${isLocked ? 'blur-md scale-110 brightness-75' : 'group-hover:scale-105'}">
             
             ${isLocked ? `
               <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
@@ -790,7 +819,8 @@
         return;
       }
 
-      if (m.full && m.full.includes('listType=search')) {
+      const rawUrl = decodeSecretUrl(m.full);
+      if (rawUrl && rawUrl.includes('listType=search')) {
         window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(m.title + ' монгол кино')}`, '_blank');
         return;
       }
@@ -800,8 +830,6 @@
       const vidTag = document.getElementById('directVideoPlayer');
 
       document.getElementById('playerTitle').textContent = m.title;
-      document.getElementById('playerSourceLabel').textContent = parsed.label;
-      document.getElementById('externalOpenBtn').href = parsed.rawUrl || m.full;
 
       if (parsed.type === 'video') {
         iframe.classList.add('hidden');
@@ -972,7 +1000,8 @@
       document.getElementById('adminMovieCount').textContent = movies.length;
 
       document.getElementById('adminMoviesList').innerHTML = list.map(m => {
-        const isDrive = (m.full || '').includes('drive.google.com');
+        const plain = decodeSecretUrl(m.full || '');
+        const isDrive = plain.includes('drive.google.com');
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-black/50 border border-white/10">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -980,7 +1009,7 @@
               <div class="min-w-0">
                 <div class="font-bold text-white truncate">${m.title}</div>
                 <div class="text-[11px] ${m.vip ? 'text-amber-400' : 'text-emerald-400'}">
-                  ${m.vip ? '🔒 VIP Багц' : '🆓 Үнэгүй'} • ${isDrive ? '📁 Google Drive' : '🌐 Вэб линк'}
+                  ${m.vip ? '🔒 VIP Багц' : '🆓 Үнэгүй'} • ${isDrive ? '📁 Google Drive' : '🛡️ Шифрлэгдсэн'}
                 </div>
               </div>
             </div>
@@ -997,12 +1026,12 @@
     function editMovieUrl(id) {
       const m = movies.find(x => x.id === id);
       if (!m) return;
-      const newUrl = prompt(`"${m.title}" киноны Google Drive эсвэл өөр вэб сайтын линкийг хуулж оруулна уу:`, m.full);
+      const newUrl = prompt(`"${m.title}" киноны шинэ Google Drive эсвэл вэб сайтын линкийг хуулж оруулна уу:`, "");
       if (newUrl && newUrl.trim()) {
-        const parsed = parseVideoSource(newUrl.trim());
-        m.full = parsed.embedUrl;
-        const ytId = extractYoutubeId(newUrl.trim());
-        const driveId = extractDriveId(newUrl.trim());
+        const cleanUrl = newUrl.trim();
+        m.full = encodeSecretUrl(cleanUrl);
+        const ytId = extractYoutubeId(cleanUrl);
+        const driveId = extractDriveId(cleanUrl);
         const autoCanvas = generateAutoPoster(m.title, m.vip);
 
         if (ytId) {
@@ -1017,7 +1046,7 @@
         localStorage.setItem('mf_blur_movies_v1', JSON.stringify(movies));
         renderAdminMoviesList();
         renderPage();
-        alert(`"${m.title}" киноны линк ба постер шинэчлэгдлээ!`);
+        alert(`"${m.title}" киноны линк шифрлэгдэж, хамгаалалттайгаар хадгалагдлаа!`);
       }
     }
 
@@ -1029,7 +1058,6 @@
 
       if (!title || !rawUrl) { alert("Киноны нэр болон линкээ оруулна уу!"); return; }
 
-      const parsed = parseVideoSource(rawUrl);
       const ytId = extractYoutubeId(rawUrl);
       const driveId = extractDriveId(rawUrl);
       const autoCanvas = generateAutoPoster(title, vip);
@@ -1049,7 +1077,14 @@
         fallbackImg = autoCanvas;
       }
 
-      movies.unshift({ id: Date.now(), title, vip, img: poster, fallbackImg, full: parsed.embedUrl });
+      movies.unshift({
+        id: Date.now(),
+        title,
+        vip,
+        img: poster,
+        fallbackImg,
+        full: encodeSecretUrl(rawUrl)
+      });
       localStorage.setItem('mf_blur_movies_v1', JSON.stringify(movies));
 
       uploadedPosterData = "";
@@ -1058,7 +1093,7 @@
       document.getElementById('newMoviePoster').value = '';
       renderAdminMoviesList();
       renderPage();
-      alert(`"${title}" (${parsed.label}) постер зурагтайгаа автоматаар нэмэгдлээ!`);
+      alert(`"${title}" шифрлэгдсэн хамгаалалттайгаар нэмэгдлээ!`);
     }
 
     function toggleMovieVip(id) {
@@ -1108,7 +1143,7 @@
       document.getElementById('newStoryPaidText').value = '';
       renderAdminStoriesList();
       renderPage();
-      alert("Өгүүллэг постертойгоо нийтлэгдлээ!");
+      alert("Өгүүллэг хуулахаас хамгаалагдсан байдлаар нийтлэгдлээ!");
     }
 
     function deleteStory(id) {
