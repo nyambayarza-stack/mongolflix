@@ -3,181 +3,144 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MongolFlix — Үнэгүй Кино Сан ба VIP Өгүүллэг</title>
+  <title>MONGOLFLIX — Кино & Өгүүллэг</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #0b0d12; color: #f3f4f6; }
+    body { font-family: 'Inter', sans-serif; background-color: #060913; color: #f3f4f6; }
     .story-font { font-family: 'Merriweather', Georgia, serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .logo-outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px #ea580c;
+      text-shadow: 0 0 18px rgba(234, 88, 12, 0.35);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-red-600 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
 
-  <!-- Дээд цэс (Navbar z-50) -->
-  <header class="sticky top-0 z-50 bg-[#0b0d12]/95 backdrop-blur-md border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-6">
-        <button id="brandLogo" type="button" onclick="handleLogoClick()" class="flex items-center gap-2 text-left select-none focus:outline-none group cursor-pointer">
-          <span class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30 group-active:scale-95 transition">
-            <svg class="w-4 h-4 text-white fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </span>
-          <span class="text-xl font-extrabold tracking-tight">
-            <span class="text-red-500">MONGOL</span><span class="text-white">FLIX</span>
-          </span>
+  <!-- Дээд цэс (Зураг дээрх шиг хар дэвсгэр, цагаан БАГЦ АВАХ товч, Нэвтрэх товч) -->
+  <header class="sticky top-0 z-50 bg-black border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Зүүн хэсэг: Лого ба Ангиллууд -->
+      <div class="flex items-center gap-6 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="resetHome()" class="shrink-0 text-left focus:outline-none cursor-pointer">
+          <span class="text-xl sm:text-2xl font-black tracking-wider logo-outline uppercase">MONGOLFLIX.MN</span>
         </button>
 
-        <nav class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold">
-          <button type="button" id="navBtn_all" onclick="switchSection('all')" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white transition cursor-pointer">Бүгд</button>
-          <button type="button" id="navBtn_stories" onclick="switchSection('stories')" class="px-2.5 py-1.5 rounded-lg text-amber-400 hover:text-amber-300 transition cursor-pointer">👑 VIP Өгүүллэг</button>
-          <button type="button" id="navBtn_movies" onclick="switchSection('movies')" class="px-2.5 py-1.5 rounded-lg text-emerald-400 hover:text-emerald-300 transition cursor-pointer">🆓 Үнэгүй Кино (100)</button>
+        <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-gray-200">
+          <button type="button" onclick="filterTab('all')" id="nav_all" class="nav-link text-white hover:text-orange-400 transition cursor-pointer">Бүгд</button>
+          <button type="button" onclick="filterTab('free')" id="nav_free" class="nav-link hover:text-orange-400 transition cursor-pointer">Үнэгүй кино</button>
+          <button type="button" onclick="filterTab('vip')" id="nav_vip" class="nav-link hover:text-orange-400 transition cursor-pointer">VIP Багц</button>
+          <button type="button" onclick="filterTab('stories')" id="nav_stories" class="nav-link hover:text-orange-400 transition cursor-pointer">Өгүүллэг</button>
         </nav>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <div class="relative hidden md:block">
-          <input id="searchInput" type="text" oninput="renderAllContent()" placeholder="Кино, өгүүллэг хайх..." 
-            class="w-56 bg-white/5 border border-white/10 rounded-full pl-9 pr-4 py-1.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-red-500">
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-
-        <button type="button" id="vipStatusBtn" onclick="openVipModal()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-lg shadow-amber-500/20 cursor-pointer">
-          <span>👑</span> <span id="vipStatusText">VIP Багц авах</span>
+      <!-- Баруун хэсэг: БАГЦ АВАХ, Хайлт, Нэвтрэх / Админ -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button type="button" id="vipHeaderBtn" onclick="openVipModal()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-gray-200 text-black font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer">
+          <span class="text-amber-500">🎁</span>
+          <span id="vipHeaderText">БАГЦ АВАХ</span>
         </button>
 
-        <button type="button" id="adminLockBtn" onclick="openAdminAuth()" title="Админ удирдлага" class="p-2.5 rounded-lg bg-white/10 hover:bg-red-600 border border-white/15 text-gray-200 hover:text-white transition cursor-pointer">
-          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <button type="button" onclick="toggleSearchBar()" class="p-2 text-gray-300 hover:text-white transition cursor-pointer" title="Хайх">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </button>
+
+        <button type="button" onclick="openLoginOrAdmin()" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-200 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span id="loginBtnLabel">Нэвтрэх</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Гар утсан дээрх ангиллын цэс -->
+    <div class="flex md:hidden items-center gap-4 px-4 py-2 border-t border-white/10 text-xs font-semibold text-gray-300 overflow-x-auto no-scrollbar bg-[#090d1a]">
+      <button type="button" onclick="filterTab('all')" class="shrink-0 text-white">Бүгд</button>
+      <button type="button" onclick="filterTab('free')" class="shrink-0">Үнэгүй кино</button>
+      <button type="button" onclick="filterTab('vip')" class="shrink-0">VIP Багц</button>
+      <button type="button" onclick="filterTab('stories')" class="shrink-0">Өгүүллэг</button>
+    </div>
+
+    <!-- Хайлтын нүд (Хайлтын дүрс дарахад гарч ирнэ) -->
+    <div id="searchBarBox" class="hidden border-t border-white/10 bg-[#090d1a] px-4 py-3">
+      <div class="max-w-3xl mx-auto flex gap-2">
+        <input id="searchInput" type="text" oninput="renderPage()" placeholder="Кино эсвэл өгүүллэгийн нэр бичиж хайх..." class="w-full bg-white/10 border border-white/15 rounded-lg px-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-orange-500">
+        <button type="button" onclick="toggleSearchBar()" class="px-3 py-2 rounded-lg bg-white/10 text-gray-300 text-xs">Хаах</button>
       </div>
     </div>
   </header>
 
-  <!-- Онцлох хэсэг (Hero Banner) -->
-  <section class="relative overflow-hidden border-b border-white/10 z-10">
-    <div class="absolute inset-0 bg-gradient-to-r from-[#0b0d12] via-[#0b0d12]/85 to-transparent z-10 pointer-events-none"></div>
-    <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=80" alt="Hero" class="w-full h-[360px] sm:h-[400px] object-cover opacity-45">
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-20 -mt-[320px] sm:-mt-[350px] pb-10">
-      <div class="max-w-2xl">
-        <div class="flex flex-wrap items-center gap-2 mb-3 text-xs font-semibold">
-          <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded">🆓 100 Монгол кино ҮНЭГҮЙ</span>
-          <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded">👑 Онцгой Өгүүллэг & Тууж (VIP)</span>
-        </div>
+  <!-- Үндсэн агуулга (Харанхуй хөх дэвсгэр #060913) -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-1 w-full space-y-10">
 
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-3">MongolFlix Сан</h1>
-        <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
-          100 шилдэг Монгол киног ямар ч үнэ төлбөргүй шууд үзээрэй. Харин зохиолчийн онцгой өгүүллэг, туужийн эхлэл хэсгийг үнэгүй уншаад үргэлжлэлийг нь <span class="text-amber-400 font-bold">VIP багц</span> нээн бүрэн уншаарай.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" onclick="switchSection('stories')" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition cursor-pointer">
-            📖 Өгүүллэг унших
-          </button>
-          <button type="button" onclick="switchSection('movies')" class="px-5 py-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm backdrop-blur transition cursor-pointer">
-            🎬 Үнэгүй кино үзэх
-          </button>
-        </div>
+    <!-- ХЭСЭГ 1: VIP БАГЦЫН КИНО (Бүрэлзүүлсэн зураг + Голдоо шар цоожтой) -->
+    <section id="sec_vip">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">VIP Багцын кино</h2>
+        <button type="button" onclick="toggleShowAll('vip')" id="btnAll_vip" class="text-xs sm:text-sm font-bold text-red-500 hover:text-red-400 transition cursor-pointer">Бүгдийг</button>
       </div>
-
-      <!-- VIP Багц & Өгүүллэгийн эрх нээх зурвас -->
-      <div class="mt-7 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 text-lg">👑</div>
-          <div>
-            <h3 class="text-sm font-bold text-white">VIP Багц ба Бүх Өгүүллэгийн эрх (<span id="bannerPriceLabel">5,000₮</span>)</h3>
-            <p class="text-xs text-gray-300">Төлбөрөө шилжүүлээд утсанд ирсэн нууц кодыг оруулмагц бүх VIP өгүүллэг болон тусгай контентууд нээгдэнэ.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button type="button" onclick="openCodeModal()" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition cursor-pointer">
-            🔒 Код оруулах
-          </button>
-          <button type="button" onclick="openVipModal()" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition cursor-pointer">
-            VIP Багц авах
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Үндсэн агуулга -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full space-y-12">
-
-    <!-- ХЭСЭГ 1: ТӨЛБӨРТЭЙ VIP ӨГҮҮЛЛЭГ & ТУУЖ -->
-    <section id="storiesSection">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
-            📖 Төлбөртэй VIP Өгүүллэг ба Туужууд
-          </h2>
-          <p class="text-xs text-gray-400 mt-0.5">Эхлэл хэсгийг үнэгүй уншаад, үлдсэн бүтэн хэсгийг VIP багцын кодоор нээж уншина уу</p>
-        </div>
-        <span class="text-xs text-amber-400 font-semibold">Нийт: <span id="visibleStoryCount">0</span> өгүүллэг</span>
-      </div>
-
-      <div id="storiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="grid_vip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6"></div>
     </section>
 
-    <!-- ХЭСЭГ 2: 100% ҮНЭГҮЙ МОНГОЛ КИНО САН -->
-    <section id="moviesSection">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
-            🆓 Үнэгүй Монгол Кино Сан
-          </h2>
-          <p class="text-xs text-gray-400 mt-0.5">Бүх кино 100% үнэгүй — дуртай киногоо сонгоод шууд тоглуулж үзээрэй</p>
-        </div>
-        <div class="text-xs text-emerald-400 font-semibold">Нийт: <span id="visibleMovieCount">100</span> үнэгүй кино</div>
+    <!-- ХЭСЭГ 2: ТӨЛБӨРТЭЙ VIP ӨГҮҮЛЛЭГ (Хэсэгхэн үнэгүй -> Үлдсэн нь цоожтой) -->
+    <section id="sec_stories">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Онцгой Өгүүллэг & Тууж</h2>
+        <button type="button" onclick="toggleShowAll('stories')" id="btnAll_stories" class="text-xs sm:text-sm font-bold text-red-500 hover:text-red-400 transition cursor-pointer">Бүгдийг</button>
       </div>
+      <div id="grid_stories" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6"></div>
+    </section>
 
-      <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+    <!-- ХЭСЭГ 3: ҮНЭГҮЙ КИНО САН (Цоожгүй, шууд тоглоно) -->
+    <section id="sec_free">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Үнэгүй Монгол кино</h2>
+        <button type="button" onclick="toggleShowAll('free')" id="btnAll_free" class="text-xs sm:text-sm font-bold text-red-500 hover:text-red-400 transition cursor-pointer">Бүгдийг</button>
+      </div>
+      <div id="grid_free" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6"></div>
     </section>
 
   </main>
 
   <!-- Доод хэсэг -->
-  <footer class="border-t border-white/10 py-6 px-4 text-center text-xs text-gray-500 flex items-center justify-between max-w-7xl mx-auto w-full">
-    <span>© 2026 MongolFlix. Үнэгүй кино сан ба VIP өгүүллэг.</span>
-    <button type="button" onclick="openAdminAuth()" class="px-3 py-1.5 rounded bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white flex items-center gap-1 transition cursor-pointer">
-      <span>🔐 Админ</span>
+  <footer class="border-t border-white/10 py-6 px-4 text-xs text-gray-500 flex items-center justify-between max-w-7xl mx-auto w-full">
+    <span>© 2026 MONGOLFLIX.MN</span>
+    <button type="button" onclick="openAdminAuth()" class="px-3 py-1.5 rounded bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition cursor-pointer">
+      🔐 Админ удирдлага
     </button>
   </footer>
 
   <!-- 1. Өгүүллэг Уншигч Цонх -->
   <div id="storyReaderModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#141821] border border-white/15 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-6">
-      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#10131a]">
+    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-6">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#090d18]">
         <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span id="readerBadge" class="px-2 py-0.5 rounded bg-amber-500 text-black font-extrabold text-[10px]">👑 Төлбөртэй VIP өгүүллэг</span>
-            <span id="readerAuthor" class="text-xs text-gray-400">Зохиолч: MongolFlix</span>
-          </div>
-          <h3 id="readerTitle" class="font-extrabold text-white text-lg sm:text-xl">Өгүүллэгийн нэр</h3>
+          <span id="readerPriceTag" class="px-2 py-0.5 rounded bg-amber-500 text-black font-extrabold text-[11px]">4,900₮</span>
+          <h3 id="readerTitle" class="font-extrabold text-white text-lg sm:text-xl mt-1">Өгүүллэгийн нэр</h3>
         </div>
-        <button type="button" onclick="closeModal('storyReaderModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0">✕</button>
+        <button type="button" onclick="closeModal('storyReaderModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
       </div>
 
       <div class="p-6 sm:p-8 max-h-[75vh] overflow-y-auto story-font text-gray-200 text-sm sm:text-base leading-relaxed space-y-4">
-        <!-- Үнэгүй унших эхлэл хэсэг -->
         <div id="readerFreePart" class="whitespace-pre-line"></div>
-
-        <!-- Төлбөртэй үргэлжлэл (VIP эрх нээгдсэн үед харагдана) -->
         <div id="readerPaidPart" class="hidden whitespace-pre-line pt-4 border-t border-white/10 text-white"></div>
 
-        <!-- Түгжээтэй үед гарах VIP багцын урилга -->
-        <div id="readerPaywallBox" class="mt-6 p-6 rounded-2xl bg-gradient-to-b from-amber-500/15 to-[#0b0d12] border border-amber-500/40 text-center font-sans space-y-3">
-          <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto text-2xl">🔒</div>
+        <!-- Түгжээтэй үед гарах төлбөрийн цонх -->
+        <div id="readerPaywallBox" class="mt-6 p-6 rounded-2xl bg-black/60 border border-amber-500/40 text-center font-sans space-y-3">
+          <div class="w-12 h-12 rounded-full bg-black border border-amber-500/50 text-amber-400 flex items-center justify-center mx-auto text-xl">🔒</div>
           <h4 class="text-base sm:text-lg font-extrabold text-white">Үргэлжлүүлэн уншихын тулд VIP багц нээнэ үү</h4>
-          <p class="text-xs text-gray-300 max-w-md mx-auto leading-relaxed">
-            Энэ өгүүллэгийн үлдсэн бүтэн хэсэг болон бусад бүх VIP өгүүллэгүүдийг уншихын тулд <span id="paywallPrice" class="text-amber-400 font-bold">5,000₮</span> шилжүүлээд нууц кодоо оруулна уу.
+          <p class="text-xs text-gray-300 max-w-md mx-auto">
+            Энэ өгүүллэгийн бүтэн хэсэг болон бүх VIP кинонуудыг нээхийн тулд <span id="paywallPrice" class="text-amber-400 font-bold">4,900₮</span> шилжүүлээд нууц кодоо оруулна уу.
           </p>
           <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
-            <button type="button" onclick="closeModal('storyReaderModal'); openVipModal();" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">
-              👑 VIP Багц авах & Данс харах
+            <button type="button" onclick="closeModal('storyReaderModal'); openVipModal();" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white hover:bg-gray-200 text-black font-extrabold text-xs transition">
+              🎁 БАГЦ АВАХ
             </button>
             <button type="button" onclick="closeModal('storyReaderModal'); openCodeModal();" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition">
-              🔑 Код оруулж нээх
+              🔑 Код оруулах
             </button>
           </div>
         </div>
@@ -185,192 +148,207 @@
     </div>
   </div>
 
-  <!-- 2. Видео тоглуулагч (Бүх кино үнэгүй шууд тоглоно) -->
-  <div id="playerModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#141821] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-6">
+  <!-- 2. Видео тоглуулагч -->
+  <div id="playerModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
-        <div>
-          <h3 id="playerTitle" class="font-bold text-white text-base">Киноны нэр</h3>
-          <p id="playerSubtitle" class="text-xs text-emerald-400">🆓 Үнэгүй Монгол кино</p>
-        </div>
+        <h3 id="playerTitle" class="font-bold text-white text-base">Киноны нэр</h3>
         <button type="button" onclick="closeModal('playerModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
       </div>
-      <div class="aspect-video bg-black relative">
+      <div class="aspect-video bg-black">
         <iframe id="videoFrame" class="w-full h-full" src="" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
-      </div>
-      <div class="p-4 bg-[#0f1219] flex flex-wrap items-center justify-between gap-3 text-xs border-t border-white/5">
-        <span class="text-gray-400">MongolFlix — 100% Үнэгүй кино сан</span>
-        <a id="youtubeSearchFallback" href="https://www.youtube.com" target="_blank" class="px-3 py-1.5 rounded bg-red-600/20 hover:bg-red-600/40 text-red-300 font-semibold">
-          ▶ YouTube дээр шууд нээх ↗
-        </a>
       </div>
     </div>
   </div>
 
-  <!-- 3. VIP Багц авах цонх (Зөвхөн VIP багц & Өгүүллэг үнэтэй) -->
+  <!-- 3. БАГЦ АВАХ / Төлбөр төлөх цонх -->
   <div id="vipModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#141821] border border-white/15 rounded-2xl max-w-xl w-full p-6 shadow-2xl my-8">
+    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-xl font-bold text-white">👑 VIP Багц & Өгүүллэгийн Эрх</h2>
-          <p class="text-xs text-amber-400 mt-0.5">Бүх төлбөртэй өгүүллэг, туужийг хязгааргүй бүрэн унших эрх</p>
+          <h2 class="text-xl font-extrabold text-white">🎁 VIP Багц авах</h2>
+          <p class="text-xs text-gray-400 mt-0.5">Бүх цоожтой VIP кино болон өгүүллэгүүдийн түгжээ тайлагдана</p>
         </div>
-        <button type="button" onclick="closeModal('vipModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0">✕</button>
+        <button type="button" onclick="closeModal('vipModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white">✕</button>
       </div>
 
-      <div id="activeVipBox" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
-        <span>✓ Таны VIP багц идэвхтэй байна! Бүх өгүүллэг нээлттэй.</span>
-        <button type="button" onclick="deactivateVip()" class="underline text-emerald-200 hover:text-white">Эрх цуцлах</button>
+      <div id="activeVipBox" class="hidden mb-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
+        <span>✓ Таны VIP багц идэвхтэй байна! Бүх цоож нээгдсэн.</span>
+        <button type="button" onclick="deactivateVip()" class="underline">Цуцлах</button>
       </div>
 
       <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 mb-4 flex items-center justify-between">
         <div>
-          <div class="text-sm font-bold text-white">VIP Багц (Бүх өгүүллэг + Онцгой контент)</div>
-          <div class="text-xs text-gray-300">Хугацаа: 30 хоног</div>
+          <div class="text-sm font-bold text-white">Бүх VIP кино & Өгүүллэгийн эрх</div>
+          <div class="text-xs text-gray-400">Хугацаа: 30 хоног</div>
         </div>
-        <div id="modalVipPrice" class="text-2xl font-extrabold text-amber-400">5,000₮</div>
+        <div id="modalVipPrice" class="text-2xl font-black text-amber-400">4,900₮</div>
       </div>
 
-      <div class="p-4 rounded-xl bg-[#0b0d12] border border-white/10 flex flex-col sm:flex-row items-center gap-5">
-        <div class="w-36 h-36 bg-white rounded-xl p-2 flex items-center justify-center shrink-0 overflow-hidden">
-          <img id="displayQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MONGOLFLIX-VIP" alt="Bank QR" class="w-full h-full object-contain">
+      <div class="p-4 rounded-xl bg-black/60 border border-white/10 flex flex-col sm:flex-row items-center gap-4">
+        <div class="w-32 h-32 bg-white rounded-xl p-2 shrink-0">
+          <img id="displayQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MONGOLFLIX-VIP" alt="QR" class="w-full h-full object-contain">
         </div>
         <div class="text-xs space-y-2 flex-1">
           <p class="text-gray-300 leading-relaxed">
-            1. Доорх данс руу эсвэл QR кодыг уншуулж төлбөрөө шилжүүлнэ үү.<br>
-            2. <span class="text-amber-400 font-semibold">Гүйлгээний утга дээр УТАСНЫ ДУГААРАА</span> заавал бичнэ үү.<br>
-            3. Төлбөр ормогц таны утсанд <span class="text-white font-semibold">VIP нууц код</span> мессежээр очно.
+            1. Доорх данс руу төлбөрөө шилжүүлээд <span class="text-amber-400 font-bold">гүйлгээний утга дээр УТАСНЫ ДУГААРАА</span> бичнэ үү.<br>
+            2. Таны утсанд <span class="text-white font-bold">нэвтрэх нууц код</span> мессежээр очно.
           </p>
-          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 font-mono">
+          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 font-mono text-gray-200">
             Банк: <span id="displayBankName" class="font-bold text-white">Голомт Банк</span><br>
             Данс: <span id="displayAccountNum" class="font-bold text-amber-400">150015002205208876</span> (<span id="displayAccountHolder">MongolFlix</span>)
           </div>
-          <div class="pt-1">
-            <button type="button" onclick="closeModal('vipModal'); openCodeModal();" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
-              Мессежээр ирсэн VIP кодоо оруулах →
-            </button>
-          </div>
+          <button type="button" onclick="closeModal('vipModal'); openCodeModal();" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs transition">
+            Мессежээр ирсэн кодоо оруулах →
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 4. VIP Код оруулах -->
+  <!-- 4. Хэрэглэгч Код Оруулах Цонх -->
   <div id="codeModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#141821] border border-white/15 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-white">🔑 VIP Багцын код оруулах</h3>
+        <h3 class="text-lg font-bold text-white">🔑 Нэвтрэх код оруулах</h3>
         <button type="button" onclick="closeModal('codeModal')" class="w-7 h-7 rounded bg-white/10 text-white">✕</button>
       </div>
-      <p class="text-xs text-gray-400 mb-4">Таны утсанд мессежээр ирсэн VIP нууц кодыг доор бичнэ үү.</p>
-      <input id="unlockCodeInput" type="text" onkeydown="if(event.key==='Enter') verifyUnlockCode()" placeholder="Жишээ: VIP5000" class="w-full bg-black/50 border border-white/20 rounded-xl px-4 py-3 text-center text-lg font-mono uppercase tracking-widest text-white mb-3 focus:outline-none focus:border-amber-500">
-      <p id="codeErrorMsg" class="text-xs text-red-400 mb-3 hidden">Код буруу байна. Шалгаад дахин оруулна уу.</p>
-      <button type="button" onclick="verifyUnlockCode()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition">
-        VIP эрх нээх
+      <p class="text-xs text-gray-400 mb-4">Утсанд мессежээр ирсэн кодыг оруулж цоожийг тайлна уу.</p>
+      <input id="unlockCodeInput" type="text" onkeydown="if(event.key==='Enter') verifyUnlockCode()" placeholder="Жишээ: VIP4900" class="w-full bg-black/60 border border-white/20 rounded-xl px-4 py-3 text-center text-lg font-mono uppercase tracking-widest text-white mb-3 focus:outline-none focus:border-amber-500">
+      <p id="codeErrorMsg" class="text-xs text-red-400 mb-3 hidden">Код буруу байна!</p>
+      <button type="button" onclick="verifyUnlockCode()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-sm transition">
+        Цоож тайлах
       </button>
     </div>
   </div>
 
   <!-- 5. Админ Нэвтрэх Цонх -->
   <div id="adminAuthModal" class="fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#141821] border border-white/15 rounded-2xl max-w-xs w-full p-6 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center mx-auto mb-3 text-xl">🔐</div>
-      <h3 class="text-base font-bold text-white mb-1">Админ удирдлага</h3>
-      <p class="text-xs text-gray-400 mb-4">Үсгэн нууц үгээ оруулна уу (Код: <span class="text-amber-400 font-mono font-bold">ADMIN</span>)</p>
-      <input id="adminPinInput" type="text" maxlength="20" onkeydown="if(event.key==='Enter') checkAdminPin()" placeholder="ADMIN" class="w-full bg-black/50 border border-white/20 rounded-xl px-4 py-2.5 text-center text-base font-mono uppercase tracking-widest text-white mb-3 focus:outline-none focus:border-red-500">
+    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-xs w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">🔐</div>
+      <h3 class="text-base font-bold text-white mb-1">Админ нэвтрэх</h3>
+      <p class="text-xs text-gray-400 mb-4">Админ нууц үгээ оруулна уу (Код: <span class="text-amber-400 font-mono font-bold">ADMIN</span>)</p>
+      <input id="adminPinInput" type="text" maxlength="20" onkeydown="if(event.key==='Enter') checkAdminPin()" placeholder="ADMIN" class="w-full bg-black/60 border border-white/20 rounded-xl px-4 py-2.5 text-center text-base font-mono uppercase tracking-widest text-white mb-3 focus:outline-none focus:border-amber-500">
       <p id="adminPinError" class="text-xs text-red-400 mb-3 hidden">Нууц үг буруу байна!</p>
       <div class="flex gap-2">
         <button type="button" onclick="closeModal('adminAuthModal')" class="flex-1 py-2 rounded-lg bg-white/10 text-gray-300 text-xs font-semibold">Хаах</button>
-        <button type="button" onclick="checkAdminPin()" class="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Нэвтрэх</button>
+        <button type="button" onclick="checkAdminPin()" class="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">Нэвтрэх</button>
       </div>
     </div>
   </div>
 
   <!-- 6. Админ Удирдлагын Төв -->
   <div id="adminPanelModal" class="fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#141821] border border-white/15 rounded-2xl max-w-5xl w-full p-6 shadow-2xl my-8 max-h-[92vh] flex flex-col">
+    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-5xl w-full p-6 shadow-2xl my-8 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10 shrink-0">
         <div>
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">🛡️ Админ Удирдлагын Төв</h2>
-          <p class="text-xs text-gray-400">Төлбөртэй өгүүллэг оруулах, VIP багцын үнэ ба кодыг удирдах, үнэгүй кино нэмэх</p>
+          <h2 class="text-lg font-bold text-white">🛡️ Админ Удирдлагын Төв</h2>
+          <p class="text-xs text-gray-400">VIP кино, төлбөртэй өгүүллэг, үнэ ба SMS код удирдах</p>
         </div>
         <button type="button" onclick="closeModal('adminPanelModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white">✕</button>
       </div>
 
       <div class="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-white/10 shrink-0 text-xs">
-        <button type="button" onclick="switchAdminTab('stories')" id="tabBtn_stories" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-red-600 text-white font-bold">📖 Төлбөртэй Өгүүллэг оруулах</button>
-        <button type="button" onclick="switchAdminTab('vip')" id="tabBtn_vip" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-semibold">👑 VIP Багцын Үнэ, SMS код & Данс</button>
-        <button type="button" onclick="switchAdminTab('movies')" id="tabBtn_movies" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">🎬 Үнэгүй Кино нэмэх / Засах</button>
+        <button type="button" onclick="switchAdminTab('movies')" id="tabBtn_movies" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-amber-500 text-black font-extrabold">🎬 Кино нэмэх / Засах</button>
+        <button type="button" onclick="switchAdminTab('stories')" id="tabBtn_stories" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">📖 Өгүүллэг оруулах</button>
+        <button type="button" onclick="switchAdminTab('vip')" id="tabBtn_vip" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">👑 VIP Үнэ, SMS код & Данс</button>
       </div>
 
       <div class="overflow-y-auto flex-1 pr-1 space-y-5 text-xs">
         
-        <!-- ТАБ 1: Төлбөртэй Өгүүллэг Нэмэх -->
-        <div id="adminTab_stories" class="admin-tab-content space-y-4">
-          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
-            <div class="font-bold text-amber-300 text-sm">✍️ Шинэ өгүүллэг / тууж оруулах (Хэсэгхэн үнэгүй → Үлдсэн нь VIP төлбөртэй)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- ТАБ 1: Кино нэмэх -->
+        <div id="adminTab_movies" class="admin-tab-content space-y-4">
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+            <div class="font-bold text-white text-sm">➕ Шинэ кино нэмэх</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label class="text-gray-300 block mb-1">Өгүүллэгийн нэр *</label>
-                <input id="newStoryTitle" type="text" placeholder="Жишээ: Сормуусхан (2-р бүлэг)" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+                <label class="text-gray-400 block mb-1">Киноны нэр *</label>
+                <input id="newMovieTitle" type="text" placeholder="Жишээ: Ану Хатан" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
               </div>
               <div>
-                <label class="text-gray-300 block mb-1">Зохиолчийн нэр</label>
-                <input id="newStoryAuthor" type="text" value="MongolFlix" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-              </div>
-              <div>
-                <label class="text-gray-300 block mb-1">Төрөл</label>
-                <select id="newStoryVip" class="w-full bg-black/80 border border-white/15 rounded-lg px-3 py-2 text-white font-semibold">
-                  <option value="true">👑 Төлбөртэй VIP өгүүллэг</option>
-                  <option value="false">🆓 Бүтнээрээ үнэгүй</option>
+                <label class="text-gray-400 block mb-1">Төрөл *</label>
+                <select id="newMovieVip" class="w-full bg-black/80 border border-white/15 rounded-lg px-3 py-2 text-white font-semibold">
+                  <option value="true">🔒 VIP Багц (Цоожтой)</option>
+                  <option value="false">🆓 Үнэгүй кино</option>
                 </select>
               </div>
+              <div>
+                <label class="text-gray-400 block mb-1">Үнэ (Харагдах үнэ)</label>
+                <input id="newMoviePrice" type="text" value="4,900₮" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="text-gray-400 block mb-1">YouTube / Drive линк *</label>
+                <input id="newMovieFull" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+              </div>
             </div>
-
             <div>
-              <label class="text-emerald-400 font-semibold block mb-1">1. Хүн бүр үнэгүй унших ЭХЛЭЛ ХЭСЭГ (Сонирхол татах хэсэг) *</label>
-              <textarea id="newStoryFreeText" rows="3" placeholder="Өгүүллэгийн эхний 2-3 цогцолборыг энд бичнэ үү..." class="w-full bg-black/50 border border-emerald-500/30 rounded-lg p-3 text-white"></textarea>
+              <label class="text-gray-400 block mb-1">Постер зургийн линк (Хоосон орхивол YouTube зураг автоматаар авна)</label>
+              <input id="newMoviePoster" type="text" placeholder="https://..." class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
             </div>
+            <button type="button" onclick="addNewMovie()" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+              + Кино нэмэх
+            </button>
+          </div>
 
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+            <div class="font-bold text-white text-sm mb-3">📋 Нийт киноны жагсаалт (<span id="adminMovieCount">0</span>)</div>
+            <div id="adminMoviesList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- ТАБ 2: Өгүүллэг оруулах -->
+        <div id="adminTab_stories" class="admin-tab-content hidden space-y-4">
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+            <div class="font-bold text-amber-300 text-sm">✍️ Шинэ өгүүллэг оруулах (Хэсэгхэн үнэгүй → Үргэлжлэл VIP төлбөртэй)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-gray-300 block mb-1">Өгүүллэгийн нэр *</label>
+                <input id="newStoryTitle" type="text" placeholder="Жишээ: Сормуусхан" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="text-gray-300 block mb-1">Үнэ</label>
+                <input id="newStoryPrice" type="text" value="4,900₮" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
+              </div>
+            </div>
             <div>
-              <label class="text-amber-400 font-semibold block mb-1">2. VIP багц авсан хүн унших ҮРГЭЛЖЛЭЛ ХЭСЭГ (Төлбөртэй хэсэг)</label>
-              <textarea id="newStoryPaidText" rows="5" placeholder="Төлбөр төлж VIP код оруулсны дараа нээгдэх бүтэн үргэлжлэлийг энд хуулна уу..." class="w-full bg-black/50 border border-amber-500/30 rounded-lg p-3 text-white"></textarea>
+              <label class="text-emerald-400 font-semibold block mb-1">1. Хүн бүр үнэгүй унших ЭХЛЭЛ ХЭСЭГ *</label>
+              <textarea id="newStoryFreeText" rows="3" placeholder="Эхний 2-3 цогцолборыг энд бичнэ үү..." class="w-full bg-black/50 border border-emerald-500/30 rounded-lg p-3 text-white"></textarea>
             </div>
-
-            <button type="button" onclick="addNewStory()" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold transition">
+            <div>
+              <label class="text-amber-400 font-semibold block mb-1">2. VIP эрх авсан хүн унших ҮРГЭЛЖЛЭЛ ХЭСЭГ *</label>
+              <textarea id="newStoryPaidText" rows="4" placeholder="Төлбөр төлсний дараа нээгдэх бүтэн үргэлжлэлийг энд хуулна уу..." class="w-full bg-black/50 border border-amber-500/30 rounded-lg p-3 text-white"></textarea>
+            </div>
+            <button type="button" onclick="addNewStory()" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold transition">
               + Өгүүллэг нийтлэх
             </button>
           </div>
 
           <div class="p-4 rounded-xl bg-white/5 border border-white/10">
-            <div class="font-bold text-white text-sm mb-3">📚 Нийтлэгдсэн өгүүллэгүүд (<span id="adminStoryCount">0</span>)</div>
+            <div class="font-bold text-white text-sm mb-3">📚 Нийт өгүүллэг (<span id="adminStoryCount">0</span>)</div>
             <div id="adminStoriesList" class="space-y-2"></div>
           </div>
         </div>
 
-        <!-- ТАБ 2: VIP Багцын Үнэ, SMS Код ба Банкны данс -->
+        <!-- ТАБ 3: VIP Үнэ, SMS код & Данс -->
         <div id="adminTab_vip" class="admin-tab-content hidden space-y-4">
-          <div class="p-4 rounded-xl bg-red-600/10 border border-red-600/30 flex items-center justify-between">
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
             <div>
-              <div class="font-bold text-white text-sm">Админ эрхээр бүх VIP өгүүллэгийг шууд унших</div>
-              <div class="text-gray-400">Төлбөр төлөхгүйгээр өөрийн оруулсан бүх өгүүллэгийг шалгаж унших горим</div>
+              <div class="font-bold text-white text-sm">Админ эрхээр бүх цоожийг нээх</div>
+              <div class="text-gray-400">Төлбөр төлөхгүйгээр бүх кино, өгүүллэгийг бүрэлзүүлэлтгүй шууд үзэх горим</div>
             </div>
             <button type="button" id="toggleAdminBypassBtn" onclick="toggleAdminBypass()" class="px-4 py-2 rounded-lg bg-red-600 text-white font-bold">Асаах</button>
           </div>
 
           <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-            <div class="font-bold text-white text-sm">👑 VIP Багцын үнэ ба SMS нууц код</div>
+            <div class="font-bold text-white text-sm">👑 VIP Багцын үнэ ба SMS код</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="text-gray-400 block mb-1">VIP багцын үнэ</label>
+                <label class="text-gray-400 block mb-1">Багцын үнэ</label>
                 <input id="cfgVipPrice" type="text" class="w-full bg-black/50 border border-white/15 rounded px-3 py-2 text-white font-bold">
               </div>
               <div>
-                <label class="text-amber-400 font-semibold block mb-1">Уншигчид явуулах SMS код</label>
-                <div class="flex gap-1.5">
-                  <input id="cfgVipCode" type="text" class="w-full bg-black/50 border border-amber-500/40 rounded px-3 py-2 font-mono text-amber-400 font-bold uppercase">
-                  <button type="button" onclick="genRandomVipCode()" class="px-2.5 rounded bg-white/10 hover:bg-white/20 text-white" title="Шинэ код үүсгэх">🎲</button>
-                </div>
+                <label class="text-amber-400 font-semibold block mb-1">Хэрэглэгчид өгөх SMS код</label>
+                <input id="cfgVipCode" type="text" class="w-full bg-black/50 border border-amber-500/40 rounded px-3 py-2 font-mono text-amber-400 font-bold uppercase">
               </div>
               <div class="flex items-end">
                 <button type="button" onclick="copySmsTemplate()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">📩 Мессеж хуулах</button>
@@ -379,10 +357,10 @@
           </div>
 
           <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-            <div class="font-bold text-white text-sm">🏦 Банкны данс & Админ нууц үг</div>
+            <div class="font-bold text-white text-sm">🏦 Данс & Админ нууц үг</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="text-gray-400 block mb-1">Банкны нэр</label>
+                <label class="text-gray-400 block mb-1">Банк</label>
                 <input id="cfgBankName" type="text" class="w-full bg-black/40 border border-white/15 rounded px-3 py-2 text-white">
               </div>
               <div>
@@ -396,63 +374,20 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label class="text-gray-400 block mb-1">Банкны QR зураг (.jpg / .png)</label>
+                <label class="text-gray-400 block mb-1">Банкны QR зураг оруулах</label>
                 <input type="file" accept="image/*" onchange="uploadQrFile(event)" class="w-full text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-white/10 file:text-white">
               </div>
               <div>
-                <label class="text-amber-400 font-semibold block mb-1">Админ үсгэн нууц үг солих</label>
+                <label class="text-amber-400 font-semibold block mb-1">Админ нууц үг солих</label>
                 <input id="cfgAdminPin" type="text" maxlength="20" class="w-full bg-black/40 border border-amber-500/40 rounded px-3 py-2 text-white font-mono uppercase">
               </div>
             </div>
           </div>
-
-          <div class="p-4 rounded-xl bg-white/5 border border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-white text-sm">💾 Бүх өгүүллэг ба тохиргоо нөөцлөх</div>
-              <div class="text-gray-400">Өөр төхөөрөмж рүү шилжүүлэх бол файлаар татаж авна уу</div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="exportBackup()" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">⬇️ Татаж авах</button>
-              <label class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">
-                ⬆️ Сэргээх
-                <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
-              </label>
-            </div>
-          </div>
         </div>
-
-        <!-- ТАБ 3: Үнэгүй Кино Нэмэх & Засах -->
-        <div id="adminTab_movies" class="admin-tab-content hidden space-y-4">
-          <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-            <div class="font-bold text-white text-sm">➕ Үнэгүй кино санд шинэ кино нэмэх</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="text-gray-400 block mb-1">Киноны нэр *</label>
-                <input id="newMovieTitle" type="text" placeholder="Жишээ: Ану Хатан" class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-              </div>
-              <div>
-                <label class="text-gray-400 block mb-1">YouTube эсвэл Google Drive линк *</label>
-                <input id="newMovieFull" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
-              </div>
-            </div>
-            <button type="button" onclick="addNewMovie()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
-              + Үнэгүй кино нэмэх
-            </button>
-          </div>
-
-          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <div class="font-bold text-white text-sm">🎬 Нийт үнэгүй кино (<span id="adminMovieCount">0</span>)</div>
-              <input id="adminSearchMovie" type="text" oninput="renderAdminMoviesList()" placeholder="Кино хайх..." class="bg-black/50 border border-white/15 rounded-lg px-3 py-1.5 text-white w-full sm:w-60">
-            </div>
-            <div id="adminMoviesList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
-          </div>
-        </div>
-
       </div>
 
       <div class="pt-4 mt-4 border-t border-white/10 flex justify-end gap-3 shrink-0">
-        <button type="button" onclick="saveAdminSettings()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/20">
+        <button type="button" onclick="saveAdminSettings()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
           Бүх өөрчлөлтийг хадгалах
         </button>
       </div>
@@ -460,95 +395,54 @@
   </div>
 
   <script>
+    const DEFAULT_MOVIES = [
+      { id: 1, title: "Хөх Тэнгэрийн Домог", vip: true, price: "4,900₮", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
+      { id: 2, title: "Сөүлийн Сүүдэр", vip: true, price: "4,900₮", img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
+      { id: 3, title: "Шөнийн Улаанбаатар", vip: true, price: "4,900₮", img: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
+      { id: 4, title: "Хааны Ордны Нууц", vip: true, price: "4,900₮", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/aqz-KE-bpKQ" },
+      { id: 5, title: "Мандухай Сэцэн Хатан", vip: false, price: "Үнэгүй", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" },
+      { id: 6, title: "Тунгалаг Тамир", vip: false, price: "Үнэгүй", img: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" },
+      { id: 7, title: "Би Чамд Хайртай", vip: false, price: "Үнэгүй", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" },
+      { id: 8, title: "Гарьд Магнай", vip: false, price: "Үнэгүй", img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80", full: "https://www.youtube.com/embed/ysz5S6PUM-U" }
+    ];
+
     const DEFAULT_STORIES = [
       {
         id: 101,
         title: "Сормуусхан (1990-ээд оны Улаанбаатарын хайрын тууж)",
-        author: "MongolFlix Зохиолч",
-        vip: true,
-        freeText: "1994 оны намар. Улаанбаатарын гудамжаар шар навчис хийсэж, хуучин ТҮЦ-ний дэргэдэх пянз тоглуулагчаас намуухан аялгуу эгшиглэнэ.\n\nТэр үед бүх зүйл ховор, картны барааны дараалал урт байсан ч хүмүүсийн сэтгэл дулаахан байлаа. Батаа хуучин савхин хүрэмнийхээ захыг босгоод 40 мянгатын булангийн цонх руу ширтэн зогсоно. Тэр цонхны цаана түүний зүрхийг булаасан Сормуусхан суудаг байв...",
-        paidText: "Цонхны хөшиг зөөлөн хөдөлж, Сормуусхан гартаа жижигхэн дэвтэр барьсаар орцны хаалгаар гарч ирлээ. Тэр хоёрын харц тулгарах тэр агшинд хотын чимээ нам гүм болох шиг санагдав.\n\n— Чи өчигдөр яагаад ирээгүй юм бэ? Би чамайг харанхуй болтол хүлээсэн шүү дээ гэж Сормуусхан гомдоллосон өнгөөр шивнэв.\n\nБатаа халааснаасаа нандигнан хадгалсан ганц ширхэг алим, бас дээр нь шүлэг бичсэн дэвтрийн хуудсаа гаргаж өгөөд:\n— Аавын машин замд эвдрээд шөнө дунд л хотод орж ирлээ. Харин би чамд зориулж энэ шүлгийг бичсэн юм... гэж хэлээд гараас нь зөөлөн атгав.\n\nТэр орой тэд Сэлбэ голын эрэг дээр сууж, ирээдүйн мөрөөдлөө ярилцан оддыг тоолсон юм. Гэвч тэдний хайрын замд санаанд оромгүй сорилт тулгарч байсныг хэн нь ч хараахан мэдээгүй байлаа..."
+        price: "4,900₮",
+        img: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+        freeText: "1994 оны намар. Улаанбаатарын гудамжаар шар навчис хийсэж, хуучин ТҮЦ-ний дэргэдэх пянз тоглуулагчаас намуухан аялгуу эгшиглэнэ.\n\nБатаа хуучин савхин хүрэмнийхээ захыг босгоод 40 мянгатын булангийн цонх руу ширтэн зогсоно. Тэр цонхны цаана түүний зүрхийг булаасан Сормуусхан суудаг байв...",
+        paidText: "Цонхны хөшиг зөөлөн хөдөлж, Сормуусхан гартаа жижигхэн дэвтэр барьсаар орцны хаалгаар гарч ирлээ. Тэр хоёрын харц тулгарах тэр агшинд хотын чимээ нам гүм болох шиг санагдав.\n\n— Чи өчигдөр яагаад ирээгүй юм бэ? Би чамайг харанхуй болтол хүлээсэн шүү дээ гэж Сормуусхан гомдоллосон өнгөөр шивнэв.\n\nБатаа халааснаасаа нандигнан хадгалсан ганц ширхэг алим, бас дээр нь шүлэг бичсэн дэвтрийн хуудсаа гаргаж өгөөд гараас нь зөөлөн атгав..."
       },
       {
         id: 102,
         title: "Шөнийн Галт Тэрэгний Нууц",
-        author: "MongolFlix Зохиолч",
-        vip: true,
-        freeText: "Улаанбаатар–Замын-Үүдийн шөнийн галт тэрэг хөдлөхөд ердөө таван минут дутуу байв. 7-р вагоны 4-р купенд суусан үл таних эр хар цүнхээ энгэртээ чанга тэврэн цонхоор гадагш түгшүүртэй харна.\n\nГалт тэрэг хөдөлмөгц коридорт хүнд алхаа сонсогдож, хаалга зөөлөн тогшив...",
-        paidText: "Хаалга нээгдэхэд урт хар цув өмссөн бүсгүй зогсож байлаа. Тэр дотогш орж хаалгыг түгжээд:\n— Тэд таныг аль хэдийн мөрдөж эхэлсэн. Цүнхэн доторх бичиг баримтыг өнөө шөнө Чойрын өртөөн дээр буулгах ёстой гэж шивнэв.\n\nГалт тэрэгний дугуй төмөр зам дээр түг түг хийн хурдлахад тэр хоёр цүнхний нууц түгжээг тайлж, дотор нь байсан хуучны алтан тамгыг гаргаж ирлээ..."
+        price: "4,900₮",
+        img: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=600&q=80",
+        freeText: "Улаанбаатар–Замын-Үүдийн шөнийн галт тэрэг хөдлөхөд ердөө таван минут дутуу байв. 7-р вагоны 4-р купенд суусан үл таних эр хар цүнхээ энгэртээ чанга тэврэн цонхоор гадагш түгшүүртэй харна...",
+        paidText: "Хаалга нээгдэхэд урт хар цув өмссөн бүсгүй зогсож байлаа. Тэр дотогш орж хаалгыг түгжээд:\n— Тэд таныг аль хэдийн мөрдөж эхэлсэн. Цүнхэн доторх бичиг баримтыг өнөө шөнө Чойрын өртөөн дээр буулгах ёстой гэж шивнэв..."
       }
     ];
 
-    const RAW_100_MONGOL_MOVIES = [
-      ["Мандухай сэцэн хатан", 1988, "9.8"], ["Цогт тайж", 1945, "9.7"], ["Өглөө", 1968, "9.5"], ["Тунгалаг Тамир", 1970, "9.8"], ["Хатанбаатар", 1981, "9.4"],
-      ["Хүний сайхан сэтгэл", 1980, "9.3"], ["Хөхөө гэрлэх дөхлөө", 1962, "9.5"], ["Эх бүрдийн домог", 1975, "9.2"], ["Анхны алхам", 1970, "9.4"], ["Тэмцэл", 1971, "9.1"],
-      ["Ардын элч", 1959, "9.5"], ["Сэрэлт", 1957, "9.6"], ["Гологдсон хүүхэн", 1961, "9.2"], ["Морьтой ч болоосой", 1959, "9.4"], ["Хөдөөгийн баясгалан", 1974, "9.3"],
-      ["Талын цуурай", 1970, "9.0"], ["Хүний мөр", 1965, "9.4"], ["Хил дээр болсон хэрэг", 1965, "9.1"], ["Би чамд хайртай", 1985, "9.7"], ["Гарьд магнай", 1983, "9.7"],
-      ["Тод магнай", 1990, "9.5"], ["Цэц магнай", 1995, "9.4"], ["Аман хуур", 1963, "9.3"], ["Үер", 1966, "9.2"], ["Хөх ногооны униар", 1977, "9.1"],
-      ["Мөрөөдлийн хөлөг", 2005, "8.8"], ["Сайн уу амьдрал минь", 2008, "9.2"], ["Хайр харуусал", 2009, "8.6"], ["Сүүлчийн бүжиг", 2010, "8.5"], ["Хайрын рекорд", 2011, "8.9"],
-      ["Тусгай салаа", 2010, "9.4"], ["Амьдралоги", 2017, "9.0"], ["Помогите нам", 2012, "9.1"], ["Дурлалын гэмт хэрэг", 2013, "8.8"], ["Сайн уу амьдрал минь 2", 2014, "8.9"],
-      ["Микроны босс", 2013, "9.3"], ["Боолын гэрээ", 2011, "8.7"], ["Содура", 2015, "9.4"], ["Зүрхний хилэн", 2017, "9.6"], ["Хайртай", 2016, "8.5"],
-      ["Мөнгөний гахай", 2015, "8.6"], ["Хөгжилтэй өдөр", 2014, "8.4"], ["Гоёлын даашинз", 2009, "8.9"], ["Дүүлэн нис", 2012, "8.5"], ["Дурлалын гэмт хэрэг 2", 2015, "8.7"],
-      ["Аз жаргалын шок", 2013, "9.2"], ["Single Ladies", 2013, "9.1"], ["Single Ladies 2", 2015, "9.0"], ["Single Ladies 3", 2017, "8.9"], ["Тагнуулч аав", 2016, "9.0"],
-      ["Ларьдма", 2013, "9.3"], ["Аав", 2015, "9.5"], ["Ээж", 2016, "9.2"], ["Алсын удирдлага", 2013, "9.1"], ["Үргээлэг", 2014, "9.4"],
-      ["Бодлын хулгайч", 2011, "9.5"], ["Тэнгэрийн хүү", 2011, "9.4"], ["Зэрлэг цэцэгсийн хүлэмж", 2013, "9.3"], ["Содура (Бүрэн хувилбар)", 2015, "9.4"], ["Маш нууц", 2015, "9.6"],
-      ["Маш нууц 2: Байтаг Богд", 2018, "9.7"], ["Фантастик", 2019, "9.1"], ["Зүрхний хилэн (Түүхэн)", 2017, "9.6"], ["Хайрлаж болох уу", 2014, "8.8"], ["247 градус", 2016, "8.7"],
-      ["Микроны босс 2: Приусны босс", 2016, "9.2"], ["Дурлалын гэмт хэрэг 3", 2018, "8.6"], ["Тусгаар тогтнол", 2016, "9.1"], ["Цасан охин", 2014, "8.7"], ["Анирлагч", 2015, "8.8"],
-      ["Шарга даага", 2013, "9.2"], ["Гэгээн учрал", 2015, "8.6"], ["Ээжийн дайсан", 2012, "8.9"], ["Сүүлчийн цасан ширхэг", 2017, "8.5"], ["Хайр үнэртсэн бороо", 2018, "8.7"],
-      ["Үргээлэг 2", 2016, "9.3"], ["Үргээлэг 3", 2021, "9.0"], ["Хөх толбот хүмүүс", 2011, "9.2"], ["Долоон бурхан харвадаггүй", 2012, "9.4"], ["Долоон бурхан харвадаггүй 2", 2014, "9.1"],
-      ["Говийн зэрэглээ", 1980, "9.5"], ["Хүн чулууны нулимс", 1990, "9.1"], ["Хүний амь", 1976, "9.0"], ["Нийслэл хүү", 1968, "9.4"], ["Уулын намар", 1982, "8.9"],
-      ["Өндөр ээж", 1968, "9.2"], ["Их замын эхэнд", 1978, "9.0"], ["Гал хам", 2013, "8.8"], ["Хайр", 2015, "8.6"], ["Дурлалын сум", 2014, "8.5"],
-      ["Хайрын эрэлд", 2012, "8.7"], ["Сайн уу амьдрал минь 3", 2019, "8.8"], ["Зүүдний үргэлжлэл", 2016, "8.5"], ["Гэрлэлт", 2017, "8.6"], ["Эцсийн зогсоол", 2018, "8.9"],
-      ["Амьдралын үнэ цэнэ", 2017, "8.8"], ["Хайрын хүч", 2016, "8.5"], ["Бэр", 2019, "8.9"], ["Хадаг", 2006, "9.3"], ["Мөнх тэнгэрийн хүчин дор", 1992, "9.7"]
-    ];
-
-    const POSTER_THEMES = [
-      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80",
-      "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=500&q=80",
-      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&q=80",
-      "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80",
-      "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80"
-    ];
-
-    const DEFAULT_MOVIES = RAW_100_MONGOL_MOVIES.map((item, idx) => {
-      const [title, year, rating] = item;
-      const query = encodeURIComponent(title + " монгол кино бүтнээр");
-      return {
-        id: idx + 1,
-        title,
-        year,
-        rating,
-        img: POSTER_THEMES[idx % POSTER_THEMES.length],
-        full: `https://www.youtube.com/embed?listType=search&list=${query}`,
-        ytSearchUrl: `https://www.youtube.com/results?search_query=${query}`
-      };
-    });
-
     const DEFAULT_CFG = {
       pin: "ADMIN",
-      vipPrice: "5,000₮",
-      vipCode: "VIP5000",
+      vipPrice: "4,900₮",
+      vipCode: "VIP4900",
       bankName: "Голомт Банк",
       accountNum: "150015002205208876",
       accountHolder: "MongolFlix",
       qrUrl: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MONGOLFLIX-VIP"
     };
 
-    let stories = JSON.parse(localStorage.getItem('mf_stories_v2')) || DEFAULT_STORIES;
-    let movies = JSON.parse(localStorage.getItem('mf_free_movies_v1')) || DEFAULT_MOVIES;
-    let config = { ...DEFAULT_CFG, ...(JSON.parse(localStorage.getItem('mf_vip_cfg_v2')) || {}) };
+    let movies = JSON.parse(localStorage.getItem('mf_blur_movies_v1')) || DEFAULT_MOVIES;
+    let stories = JSON.parse(localStorage.getItem('mf_blur_stories_v1')) || DEFAULT_STORIES;
+    let config = { ...DEFAULT_CFG, ...(JSON.parse(localStorage.getItem('mf_blur_cfg_v1')) || {}) };
     let isVipUnlocked = localStorage.getItem('mf_vip_unlocked') === 'true';
     let adminBypass = localStorage.getItem('mf_admin_bypass') === 'true';
-    let logoClicks = 0, logoTimer = null;
+    let showAllState = { vip: false, stories: false, free: false };
 
-    function handleLogoClick() {
-      logoClicks++;
-      clearTimeout(logoTimer);
-      if (logoClicks >= 5) { logoClicks = 0; openAdminAuth(); }
-      else { logoTimer = setTimeout(() => { logoClicks = 0; }, 1500); }
-    }
-
-    function hasVipAccess() {
+    function hasFullAccess() {
       return adminBypass || isVipUnlocked;
     }
 
@@ -570,34 +464,52 @@
       return url;
     }
 
-    function switchSection(sec) {
-      ['all', 'stories', 'movies'].forEach(s => {
-        const btn = document.getElementById('navBtn_' + s);
-        if (btn) {
-          btn.className = s === sec
-            ? "px-2.5 py-1.5 rounded-lg bg-white/15 text-white transition cursor-pointer"
-            : "px-2.5 py-1.5 rounded-lg text-gray-300 hover:text-white transition cursor-pointer";
-        }
+    function resetHome() {
+      filterTab('all');
+      document.getElementById('searchInput').value = '';
+      renderPage();
+    }
+
+    function toggleSearchBar() {
+      const box = document.getElementById('searchBarBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('searchInput').focus();
+    }
+
+    function filterTab(tab) {
+      document.querySelectorAll('.nav-link').forEach(el => {
+        el.classList.toggle('text-orange-400', el.id === 'nav_' + tab);
       });
-      document.getElementById('storiesSection').classList.toggle('hidden', sec === 'movies');
-      document.getElementById('moviesSection').classList.toggle('hidden', sec === 'stories');
+      document.getElementById('sec_vip').classList.toggle('hidden', tab !== 'all' && tab !== 'vip');
+      document.getElementById('sec_stories').classList.toggle('hidden', tab !== 'all' && tab !== 'stories');
+      document.getElementById('sec_free').classList.toggle('hidden', tab !== 'all' && tab !== 'free');
+    }
+
+    function toggleShowAll(sec) {
+      showAllState[sec] = !showAllState[sec];
+      document.getElementById('btnAll_' + sec).textContent = showAllState[sec] ? 'Хураах' : 'Бүгдийг';
+      renderPage();
     }
 
     function updateUiState() {
-      const statusBtn = document.getElementById('vipStatusBtn');
-      const statusText = document.getElementById('vipStatusText');
+      const headerBtn = document.getElementById('vipHeaderBtn');
+      const headerText = document.getElementById('vipHeaderText');
+      const loginLabel = document.getElementById('loginBtnLabel');
+
       if (adminBypass) {
-        statusText.textContent = "🛡️ Админ горим";
-        statusBtn.className = "px-3.5 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
+        headerText.textContent = "АДМИН ГОРИМ";
+        headerBtn.className = "px-3.5 py-2 rounded-lg bg-red-600 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
+        loginLabel.textContent = "Админ";
       } else if (isVipUnlocked) {
-        statusText.textContent = "✓ VIP Идэвхтэй";
-        statusBtn.className = "px-3.5 py-1.5 rounded-lg bg-emerald-500 text-black font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
+        headerText.textContent = "VIP ИДЭВХТЭЙ";
+        headerBtn.className = "px-3.5 py-2 rounded-lg bg-emerald-500 text-black font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
+        loginLabel.textContent = "VIP Эрхтэй";
       } else {
-        statusText.textContent = `VIP Багц (${config.vipPrice})`;
-        statusBtn.className = "px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
+        headerText.textContent = "БАГЦ АВАХ";
+        headerBtn.className = "px-3.5 py-2 rounded-lg bg-white hover:bg-gray-200 text-black font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer";
+        loginLabel.textContent = "Нэвтрэх";
       }
 
-      document.getElementById('bannerPriceLabel').textContent = config.vipPrice;
       document.getElementById('modalVipPrice').textContent = config.vipPrice;
       document.getElementById('paywallPrice').textContent = config.vipPrice;
       document.getElementById('displayBankName').textContent = config.bankName;
@@ -606,83 +518,106 @@
       document.getElementById('displayQrImage').src = config.qrUrl;
     }
 
-    function renderAllContent() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase();
-
-      // 1. Төлбөртэй VIP Өгүүллэгүүд
-      const filteredStories = stories.filter(s => s.title.toLowerCase().includes(q) || s.freeText.toLowerCase().includes(q));
-      document.getElementById('visibleStoryCount').textContent = filteredStories.length;
-
-      document.getElementById('storiesGrid').innerHTML = filteredStories.map(s => `
-        <div onclick="openStoryReader(${s.id})" class="cursor-pointer group bg-[#141821] border border-white/10 hover:border-amber-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              ${s.vip
-                ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-bold text-[11px]">👑 Эхлэл үнэгүй • Үлдсэн нь VIP төлбөртэй</span>'
-                : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-[11px]">🆓 Бүтнээрээ үнэгүй</span>'}
-            </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-amber-400 transition mb-2 line-clamp-2">${s.title}</h3>
-            <p class="text-xs text-gray-300 leading-relaxed line-clamp-3 story-font">${s.freeText}</p>
+    // Зураг дээрх шиг бүрэлзүүлсэн + цоожтой карт үүсгэгч
+    function buildPosterCard({ title, priceLabel, img, isLocked, onClickAttr }) {
+      return `
+        <div onclick="${onClickAttr}" class="cursor-pointer group flex flex-col">
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#11172a] border border-white/10 group-hover:border-white/30 transition shadow-lg">
+            <img src="${img}" alt="${title}" loading="lazy" 
+              class="w-full h-full object-cover transition duration-500 ${isLocked ? 'blur-md scale-110 brightness-75' : 'group-hover:scale-105'}">
+            
+            ${isLocked ? `
+              <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-black/80 border border-white/15 flex items-center justify-center shadow-xl group-hover:scale-110 transition">
+                  <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+              </div>
+            ` : `
+              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center shadow-xl">
+                  <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            `}
           </div>
-          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-            <span class="text-gray-400">✍️ ${s.author}</span>
-            <span class="text-amber-400 font-bold group-hover:translate-x-1 transition">Унших →</span>
-          </div>
-        </div>
-      `).join('');
-
-      // 2. 100% Үнэгүй Монгол кино сан
-      const filteredMovies = movies.filter(m => m.title.toLowerCase().includes(q));
-      document.getElementById('visibleMovieCount').textContent = filteredMovies.length;
-
-      document.getElementById('moviesGrid').innerHTML = filteredMovies.map(m => `
-        <div onclick="playMovie(${m.id})" class="cursor-pointer group bg-[#141821] border border-white/10 rounded-xl overflow-hidden hover:border-emerald-500/40 transition flex flex-col">
-          <div class="relative aspect-[2/3] overflow-hidden bg-black">
-            <img src="${m.img}" alt="${m.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 opacity-80">
-            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
-            <div class="absolute top-2.5 left-2.5">
-              <span class="px-2 py-0.5 rounded bg-emerald-500 text-black font-extrabold text-[10px]">🆓 Үнэгүй</span>
-            </div>
-            <div class="absolute bottom-2.5 left-2.5 right-2.5">
-              <div class="text-[10px] text-emerald-400 font-bold mb-0.5">#${m.id} • ${m.year}</div>
-              <h3 class="font-bold text-sm text-white leading-snug line-clamp-2 drop-shadow">${m.title}</h3>
-            </div>
-          </div>
-          <div class="px-3 py-2 flex items-center justify-between text-[11px] text-gray-400 bg-[#10131a]">
-            <span>Шууд үзэх</span>
-            <span class="text-amber-400 font-semibold">★ ${m.rating}</span>
+          <div class="mt-2.5 px-0.5">
+            <h3 class="font-bold text-sm sm:text-base text-white line-clamp-1 group-hover:text-amber-400 transition">${title}</h3>
+            <div class="text-xs sm:text-sm font-bold ${isLocked ? 'text-gray-200' : 'text-emerald-400'} mt-0.5">${priceLabel}</div>
           </div>
         </div>
-      `).join('');
+      `;
     }
 
-    // Өгүүллэг уншигч нээх
+    function renderPage() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const unlocked = hasFullAccess();
+
+      // 1. VIP Багцын кино
+      const vipMovies = movies.filter(m => m.vip && m.title.toLowerCase().includes(q));
+      const vipList = showAllState.vip ? vipMovies : vipMovies.slice(0, 4);
+      document.getElementById('grid_vip').innerHTML = vipList.map(m => buildPosterCard({
+        title: m.title,
+        priceLabel: unlocked ? 'Нээгдсэн (VIP)' : (m.price || config.vipPrice),
+        img: m.img,
+        isLocked: !unlocked,
+        onClickAttr: `playMovie(${m.id})`
+      })).join('');
+
+      // 2. Төлбөртэй Өгүүллэг
+      const filteredStories = stories.filter(s => s.title.toLowerCase().includes(q));
+      const storyList = showAllState.stories ? filteredStories : filteredStories.slice(0, 4);
+      document.getElementById('grid_stories').innerHTML = storyList.map(s => buildPosterCard({
+        title: s.title,
+        priceLabel: unlocked ? 'Нээгдсэн (Унших)' : (s.price || config.vipPrice),
+        img: s.img || "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+        isLocked: !unlocked,
+        onClickAttr: `openStoryReader(${s.id})`
+      })).join('');
+
+      // 3. Үнэгүй кино
+      const freeMovies = movies.filter(m => !m.vip && m.title.toLowerCase().includes(q));
+      const freeList = showAllState.free ? freeMovies : freeMovies.slice(0, 4);
+      document.getElementById('grid_free').innerHTML = freeList.map(m => buildPosterCard({
+        title: m.title,
+        priceLabel: 'Үнэгүй',
+        img: m.img,
+        isLocked: false,
+        onClickAttr: `playMovie(${m.id})`
+      })).join('');
+    }
+
+    function playMovie(id) {
+      const m = movies.find(x => x.id === id);
+      if (!m) return;
+
+      if (m.vip && !hasFullAccess()) {
+        openVipModal();
+        return;
+      }
+
+      document.getElementById('playerTitle').textContent = m.title;
+      document.getElementById('videoFrame').src = m.full + (m.full.includes('?') ? '&autoplay=1' : '?autoplay=1');
+      openModal('playerModal');
+    }
+
     function openStoryReader(id) {
       const s = stories.find(x => x.id === id);
       if (!s) return;
 
       document.getElementById('readerTitle').textContent = s.title;
-      document.getElementById('readerAuthor').textContent = `Зохиолч: ${s.author}`;
+      document.getElementById('readerPriceTag').textContent = hasFullAccess() ? '✓ VIP Нээгдсэн' : (s.price || config.vipPrice);
       document.getElementById('readerFreePart').textContent = s.freeText;
 
-      const badge = document.getElementById('readerBadge');
       const paidDiv = document.getElementById('readerPaidPart');
       const paywall = document.getElementById('readerPaywallBox');
 
-      if (!s.vip) {
-        badge.textContent = "🆓 Үнэгүй өгүүллэг";
-        badge.className = "px-2 py-0.5 rounded bg-emerald-500 text-black font-extrabold text-[10px]";
-        paidDiv.classList.add('hidden');
-        paywall.classList.add('hidden');
-      } else if (hasVipAccess()) {
-        badge.textContent = "✓ VIP Эрхээр нээгдсэн";
-        badge.className = "px-2 py-0.5 rounded bg-emerald-500 text-black font-extrabold text-[10px]";
-        paidDiv.textContent = s.paidText || "Үргэлжлэл хэсэг удахгүй орно.";
+      if (hasFullAccess()) {
+        paidDiv.textContent = s.paidText || "";
         paidDiv.classList.remove('hidden');
         paywall.classList.add('hidden');
       } else {
-        badge.textContent = "👑 Төлбөртэй VIP өгүүллэг";
-        badge.className = "px-2 py-0.5 rounded bg-amber-500 text-black font-extrabold text-[10px]";
         paidDiv.classList.add('hidden');
         paywall.classList.remove('hidden');
       }
@@ -690,25 +625,13 @@
       openModal('storyReaderModal');
     }
 
-    // Бүх кино үнэгүй шууд тоглоно
-    function playMovie(id) {
-     // Бүх кино үнэгүй шууд тоглоно
-    function playMovie(id) {
-      const m = movies.find(x => x.id === id);
-      if (!m) return;
-
-      // Хэрэв шууд YouTube/Drive линк хараахан холбогдоогүй бол YouTube дээр шууд хайж нээнэ
-      if (m.full.includes('listType=search')) {
-        const searchUrl = m.ytSearchUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(m.title + ' монгол кино бүтнээр')}`;
-        window.open(searchUrl, '_blank');
-        return;
-      }
-
-      document.getElementById('playerTitle').textContent = m.title;
-      document.getElementById('youtubeSearchFallback').href = m.ytSearchUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(m.title + ' монгол кино')}`;
-      document.getElementById('videoFrame').src = m.full + (m.full.includes('?') ? '&autoplay=1' : '?autoplay=1');
-      openModal('playerModal');
+    function openLoginOrAdmin() {
+      if (adminBypass) openAdminPanel();
+      else openAdminAuth();
     }
+
+    function openVipModal() {
+      document.getElementById('activeVipBox').classList.toggle('hidden', !isVipUnlocked);
       openModal('vipModal');
     }
 
@@ -721,13 +644,14 @@
 
     function verifyUnlockCode() {
       const entered = document.getElementById('unlockCodeInput').value.trim().toUpperCase();
-      const validCode = (config.vipCode || "VIP5000").trim().toUpperCase();
+      const validCode = (config.vipCode || "VIP4900").trim().toUpperCase();
       if (entered === validCode) {
         isVipUnlocked = true;
         localStorage.setItem('mf_vip_unlocked', 'true');
         updateUiState();
+        renderPage();
         closeModal('codeModal');
-        alert("Амжилттай! Таны VIP багц нээгдэж, бүх өгүүллэг бүрэн уншигдах боломжтой боллоо.");
+        alert("Амжилттай! Бүх цоож тайлагдлаа.");
       } else {
         document.getElementById('codeErrorMsg').classList.remove('hidden');
       }
@@ -737,10 +661,11 @@
       isVipUnlocked = false;
       localStorage.removeItem('mf_vip_unlocked');
       updateUiState();
+      renderPage();
       closeModal('vipModal');
     }
 
-    // Админ нэвтрэх
+    // Админ удирдлага
     function openAdminAuth() {
       document.getElementById('adminPinError').classList.add('hidden');
       document.getElementById('adminPinInput').value = '';
@@ -764,8 +689,8 @@
       document.getElementById('adminTab_' + tab).classList.remove('hidden');
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
         btn.className = btn.id === 'tabBtn_' + tab
-          ? "admin-tab-btn px-3.5 py-2 rounded-lg bg-red-600 text-white font-bold"
-          : "admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-semibold";
+          ? "admin-tab-btn px-3.5 py-2 rounded-lg bg-amber-500 text-black font-extrabold"
+          : "admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold";
       });
     }
 
@@ -778,82 +703,22 @@
       document.getElementById('cfgAdminPin').value = config.pin;
 
       updateAdminBypassBtn();
-      renderAdminStoriesList();
       renderAdminMoviesList();
+      renderAdminStoriesList();
       openModal('adminPanelModal');
     }
 
-    // Админ: Өгүүллэг удирдах
-    function renderAdminStoriesList() {
-      document.getElementById('adminStoryCount').textContent = stories.length;
-      document.getElementById('adminStoriesList').innerHTML = stories.map(s => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-black/40 border border-white/10">
+    function renderAdminMoviesList() {
+      document.getElementById('adminMovieCount').textContent = movies.length;
+      document.getElementById('adminMoviesList').innerHTML = movies.map(m => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-black/50 border border-white/10">
           <div class="min-w-0">
-            <div class="font-bold text-white truncate">${s.title}</div>
-            <div class="text-[11px] ${s.vip ? 'text-amber-400' : 'text-emerald-400'}">
-              ${s.vip ? '👑 Төлбөртэй VIP өгүүллэг (Эхлэл үнэгүй)' : '🆓 Бүтнээрээ үнэгүй'}
-            </div>
+            <div class="font-bold text-white truncate">${m.title}</div>
+            <div class="text-[11px] ${m.vip ? 'text-amber-400' : 'text-emerald-400'}">${m.vip ? '🔒 VIP Багц (' + (m.price || config.vipPrice) + ')' : '🆓 Үнэгүй'}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button type="button" onclick="toggleStoryVip(${s.id})" class="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white font-semibold">Төлөв солих</button>
-            <button type="button" onclick="deleteStory(${s.id})" class="px-2.5 py-1.5 rounded bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-semibold">Устгах</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function addNewStory() {
-      const title = document.getElementById('newStoryTitle').value.trim();
-      const author = document.getElementById('newStoryAuthor').value.trim() || "MongolFlix";
-      const isVip = document.getElementById('newStoryVip').value === 'true';
-      const freeText = document.getElementById('newStoryFreeText').value.trim();
-      const paidText = document.getElementById('newStoryPaidText').value.trim();
-
-      if (!title || !freeText) { alert("Өгүүллэгийн нэр болон үнэгүй унших эхлэл хэсгийг бичнэ үү!"); return; }
-
-      stories.unshift({ id: Date.now(), title, author, vip: isVip, freeText, paidText });
-      localStorage.setItem('mf_stories_v2', JSON.stringify(stories));
-
-      document.getElementById('newStoryTitle').value = '';
-      document.getElementById('newStoryFreeText').value = '';
-      document.getElementById('newStoryPaidText').value = '';
-      renderAdminStoriesList();
-      renderAllContent();
-      alert(`"${title}" өгүүллэг амжилттай нийтлэгдлээ!`);
-    }
-
-    function toggleStoryVip(id) {
-      const s = stories.find(x => x.id === id);
-      if (s) {
-        s.vip = !s.vip;
-        localStorage.setItem('mf_stories_v2', JSON.stringify(stories));
-        renderAdminStoriesList();
-        renderAllContent();
-      }
-    }
-
-    function deleteStory(id) {
-      if (!confirm("Энэ өгүүллэгийг устгах уу?")) return;
-      stories = stories.filter(x => x.id !== id);
-      localStorage.setItem('mf_stories_v2', JSON.stringify(stories));
-      renderAdminStoriesList();
-      renderAllContent();
-    }
-
-    // Админ: Үнэгүй Кино удирдах
-    function renderAdminMoviesList() {
-      const q = (document.getElementById('adminSearchMovie')?.value || '').toLowerCase();
-      const list = movies.filter(m => m.title.toLowerCase().includes(q));
-      document.getElementById('adminMovieCount').textContent = movies.length;
-
-      document.getElementById('adminMoviesList').innerHTML = list.map(m => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-black/40 border border-white/10">
-          <div class="min-w-0 flex-1">
-            <div class="font-bold text-white truncate">#${m.id} ${m.title} <span class="text-emerald-400 text-[11px]">[Үнэгүй]</span></div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editMovieLink(${m.id})" class="px-2.5 py-1.5 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black font-semibold">🔗 Линк засах</button>
-            <button type="button" onclick="deleteMovie(${m.id})" class="px-2.5 py-1.5 rounded bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white font-semibold">Устгах</button>
+            <button type="button" onclick="toggleMovieVip(${m.id})" class="px-2.5 py-1 rounded bg-white/10 text-white">Төлөв солих</button>
+            <button type="button" onclick="deleteMovie(${m.id})" class="px-2.5 py-1 rounded bg-red-600/20 text-red-400">Устгах</button>
           </div>
         </div>
       `).join('');
@@ -861,66 +726,89 @@
 
     function addNewMovie() {
       const title = document.getElementById('newMovieTitle').value.trim();
+      const vip = document.getElementById('newMovieVip').value === 'true';
+      const price = document.getElementById('newMoviePrice').value.trim() || "4,900₮";
       const rawUrl = document.getElementById('newMovieFull').value.trim();
+      const customPoster = document.getElementById('newMoviePoster').value.trim();
+
       if (!title || !rawUrl) { alert("Киноны нэр болон линкээ оруулна уу!"); return; }
 
       const ytId = extractYoutubeId(rawUrl);
-      movies.unshift({
-        id: movies.length + 1,
-        title,
-        year: 2026,
-        rating: "9.2",
-        img: ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : POSTER_THEMES[0],
-        full: formatEmbedUrl(rawUrl)
-      });
-      localStorage.setItem('mf_free_movies_v1', JSON.stringify(movies));
+      const poster = customPoster || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80");
+
+      movies.unshift({ id: Date.now(), title, vip, price: vip ? price : "Үнэгүй", img: poster, full: formatEmbedUrl(rawUrl) });
+      localStorage.setItem('mf_blur_movies_v1', JSON.stringify(movies));
       document.getElementById('newMovieTitle').value = '';
       document.getElementById('newMovieFull').value = '';
+      document.getElementById('newMoviePoster').value = '';
       renderAdminMoviesList();
-      renderAllContent();
-      alert(`"${title}" үнэгүй кино санд нэмэгдлээ!`);
+      renderPage();
+      alert("Кино нэмэгдлээ!");
     }
 
-    function editMovieLink(id) {
+    function toggleMovieVip(id) {
       const m = movies.find(x => x.id === id);
-      if (!m) return;
-      const newUrl = prompt(`"${m.title}" киноны YouTube эсвэл Google Drive линкийг оруулна уу:`, "");
-      if (newUrl && newUrl.trim()) {
-        m.full = formatEmbedUrl(newUrl.trim());
-        const ytId = extractYoutubeId(newUrl.trim());
-        if (ytId) m.img = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-        localStorage.setItem('mf_free_movies_v1', JSON.stringify(movies));
+      if (m) {
+        m.vip = !m.vip;
+        localStorage.setItem('mf_blur_movies_v1', JSON.stringify(movies));
         renderAdminMoviesList();
-        renderAllContent();
-        alert("Линк шинэчлэгдлээ!");
+        renderPage();
       }
     }
 
     function deleteMovie(id) {
       if (!confirm("Устгах уу?")) return;
       movies = movies.filter(x => x.id !== id);
-      localStorage.setItem('mf_free_movies_v1', JSON.stringify(movies));
+      localStorage.setItem('mf_blur_movies_v1', JSON.stringify(movies));
       renderAdminMoviesList();
-      renderAllContent();
+      renderPage();
     }
 
-    function genRandomVipCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "VIP";
-      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      document.getElementById('cfgVipCode').value = code;
+    function renderAdminStoriesList() {
+      document.getElementById('adminStoryCount').textContent = stories.length;
+      document.getElementById('adminStoriesList').innerHTML = stories.map(s => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-black/50 border border-white/10">
+          <div class="font-bold text-white truncate">${s.title} <span class="text-amber-400 text-[11px]">(${s.price})</span></div>
+          <button type="button" onclick="deleteStory(${s.id})" class="px-2.5 py-1 rounded bg-red-600/20 text-red-400 shrink-0">Устгах</button>
+        </div>
+      `).join('');
     }
 
-    function copySmsTemplate() {
-      const code = document.getElementById('cfgVipCode').value.trim().toUpperCase();
-      const msg = `MongolFlix: Tanii VIP bagts ba uguulleg unshih erh idevhjlee. Nuuts kod: ${code}`;
-      navigator.clipboard.writeText(msg);
-      alert("Мессеж хуулагдлаа:\n\n" + msg);
+    function addNewStory() {
+      const title = document.getElementById('newStoryTitle').value.trim();
+      const price = document.getElementById('newStoryPrice').value.trim() || "4,900₮";
+      const freeText = document.getElementById('newStoryFreeText').value.trim();
+      const paidText = document.getElementById('newStoryPaidText').value.trim();
+      if (!title || !freeText) { alert("Нэр болон эхлэл хэсгийг бичнэ үү!"); return; }
+
+      stories.unshift({
+        id: Date.now(),
+        title,
+        price,
+        img: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+        freeText,
+        paidText
+      });
+      localStorage.setItem('mf_blur_stories_v1', JSON.stringify(stories));
+      document.getElementById('newStoryTitle').value = '';
+      document.getElementById('newStoryFreeText').value = '';
+      document.getElementById('newStoryPaidText').value = '';
+      renderAdminStoriesList();
+      renderPage();
+      alert("Өгүүллэг нийтлэгдлээ!");
+    }
+
+    function deleteStory(id) {
+      if (!confirm("Устгах уу?")) return;
+      stories = stories.filter(x => x.id !== id);
+      localStorage.setItem('mf_blur_stories_v1', JSON.stringify(stories));
+      renderAdminStoriesList();
+      renderPage();
     }
 
     function updateAdminBypassBtn() {
       const btn = document.getElementById('toggleAdminBypassBtn');
-      btn.textContent = adminBypass ? 'Унтраах (Идэвхтэй)' : 'Асаах';
+      btn.textContent = adminBypass ? 'Унтраах (Нээлттэй)' : 'Асаах';
       btn.className = adminBypass ? 'px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold' : 'px-4 py-2 rounded-lg bg-red-600 text-white font-bold';
     }
 
@@ -929,6 +817,14 @@
       localStorage.setItem('mf_admin_bypass', adminBypass);
       updateAdminBypassBtn();
       updateUiState();
+      renderPage();
+    }
+
+    function copySmsTemplate() {
+      const code = document.getElementById('cfgVipCode').value.trim().toUpperCase();
+      const msg = `MONGOLFLIX.MN: Tanii VIP bagts idevhjlee. Tsooj tailah nuuts kod: ${code}`;
+      navigator.clipboard.writeText(msg);
+      alert("Мессеж хуулагдлаа:\n\n" + msg);
     }
 
     function uploadQrFile(e) {
@@ -940,46 +836,18 @@
     }
 
     function saveAdminSettings() {
-      config.vipPrice = document.getElementById('cfgVipPrice').value.trim() || "5,000₮";
-      config.vipCode = document.getElementById('cfgVipCode').value.trim().toUpperCase() || "VIP5000";
+      config.vipPrice = document.getElementById('cfgVipPrice').value.trim() || "4,900₮";
+      config.vipCode = document.getElementById('cfgVipCode').value.trim().toUpperCase() || "VIP4900";
       config.bankName = document.getElementById('cfgBankName').value.trim() || "Голомт Банк";
       config.accountNum = document.getElementById('cfgAccountNum').value.trim() || "150015002205208876";
       config.accountHolder = document.getElementById('cfgAccountHolder').value.trim() || "MongolFlix";
       config.pin = document.getElementById('cfgAdminPin').value.trim().toUpperCase() || "ADMIN";
 
-      localStorage.setItem('mf_vip_cfg_v2', JSON.stringify(config));
+      localStorage.setItem('mf_blur_cfg_v1', JSON.stringify(config));
       updateUiState();
-      renderAllContent();
+      renderPage();
       closeModal('adminPanelModal');
-      alert("Бүх тохиргоо амжилттай хадгалагдлаа!");
-    }
-
-    function exportBackup() {
-      const data = JSON.stringify({ stories, movies, config }, null, 2);
-      const blob = new Blob([data], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "mongolflix-vip-stories-backup.json";
-      a.click();
-    }
-
-    function importBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = evt => {
-        try {
-          const parsed = JSON.parse(evt.target.result);
-          if (parsed.stories) { stories = parsed.stories; localStorage.setItem('mf_stories_v2', JSON.stringify(stories)); }
-          if (parsed.movies) { movies = parsed.movies; localStorage.setItem('mf_free_movies_v1', JSON.stringify(movies)); }
-          if (parsed.config) { config = { ...DEFAULT_CFG, ...parsed.config }; localStorage.setItem('mf_vip_cfg_v2', JSON.stringify(config)); }
-          updateUiState();
-          renderAllContent();
-          openAdminPanel();
-          alert("Өгөгдөл сэргээгдлээ!");
-        } catch (err) { alert("Файл буруу байна!"); }
-      };
-      reader.readAsText(file);
+      alert("Тохиргоо хадгалагдлаа!");
     }
 
     function openModal(id) {
@@ -996,7 +864,7 @@
     }
 
     updateUiState();
-    renderAllContent();
+    renderPage();
   </script>
 </body>
 </html>
