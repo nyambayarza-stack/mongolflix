@@ -34,11 +34,11 @@
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;" class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
 
-  <!-- Дээд цэс -->
+  <!-- Дээд цэс (Админ товчгүй, цэвэрхэн хэрэглэгчийн харагдац) -->
   <header class="sticky top-0 z-50 bg-black border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-6 overflow-x-auto no-scrollbar">
-        <button type="button" onclick="resetHome()" class="shrink-0 text-left focus:outline-none cursor-pointer">
+        <button type="button" onclick="handleSecretLogoTap()" class="shrink-0 text-left focus:outline-none cursor-pointer">
           <span class="text-xl sm:text-2xl font-black tracking-wider logo-outline uppercase">MONGOLFLIX.MN</span>
         </button>
 
@@ -56,13 +56,12 @@
           <span id="vipHeaderText">БАГЦ АВАХ</span>
         </button>
 
-        <button type="button" onclick="toggleSearchBar()" class="p-2 text-gray-300 hover:text-white transition cursor-pointer" title="Хайх">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <button type="button" onclick="openCodeModal()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+          🔑 Код
         </button>
 
-        <button type="button" onclick="openLoginOrAdmin()" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-200 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span id="loginBtnLabel">Нэвтрэх</span>
+        <button type="button" onclick="toggleSearchBar()" class="p-2 text-gray-300 hover:text-white transition cursor-pointer" title="Хайх">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </button>
       </div>
     </div>
@@ -114,15 +113,13 @@
 
   </main>
 
-  <!-- Доод хэсэг -->
+  <!-- Доод хэсэг (Ямар ч админ товчгүй) -->
   <footer class="border-t border-white/10 py-6 px-4 text-xs text-gray-500 flex items-center justify-between max-w-7xl mx-auto w-full">
-    <span>© 2026 MONGOLFLIX.MN — Хуулах, татахыг хориглоно</span>
-    <button type="button" onclick="openAdminAuth()" class="px-3 py-1.5 rounded bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition cursor-pointer">
-      🔐 Админ удирдлага
-    </button>
+    <span>© 2026 MONGOLFLIX.MN — Зохиогчийн эрх хуулиар хамгаалагдсан</span>
+    <span>Хуулах, татахыг хориглоно</span>
   </footer>
 
-  <!-- 1. Өгүүллэг Уншигч (Хуулахаас хамгаалагдсан) -->
+  <!-- 1. Өгүүллэг Уншигч -->
   <div id="storyReaderModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-6">
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#090d18]">
@@ -156,7 +153,7 @@
     </div>
   </div>
 
-  <!-- 2. Хамгаалалттай Видео Тоглуулагч (Линк нуусан + Татах болон Pop-out хаасан) -->
+  <!-- 2. Хамгаалалттай Видео Тоглуулагч -->
   <div id="playerModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
@@ -167,11 +164,8 @@
         <button type="button" onclick="closeModal('playerModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
       </div>
       <div oncontextmenu="return false;" class="aspect-video bg-black relative overflow-hidden">
-        <!-- Google Drive-ийн баруун дээд талын гадагш нээх / татах товчийг халхлах хамгаалалт -->
-        <div class="absolute top-0 right-0 w-16 h-16 bg-transparent z-30" title="Хамгаалагдсан"></div>
-        <!-- Дээд талын гарчиг хуулах хэсгийг халхлах -->
+        <div class="absolute top-0 right-0 w-16 h-16 bg-transparent z-30"></div>
         <div class="absolute top-0 left-0 right-16 h-12 bg-transparent z-30"></div>
-
         <iframe id="videoFrame" class="w-full h-full" src="" frameborder="0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
         <video id="directVideoPlayer" class="w-full h-full hidden" controls controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;" autoplay playsinline></video>
       </div>
@@ -258,13 +252,13 @@
     </div>
   </div>
 
-  <!-- 5. Админ Нэвтрэх -->
-  <div id="adminAuthModal" class="fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-xs w-full p-6 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">🔐</div>
-      <h3 class="text-base font-bold text-white mb-1">Админ нэвтрэх</h3>
-      <p class="text-xs text-gray-400 mb-4">Админ нууц үгээ оруулна уу (Код: <span class="text-amber-400 font-mono font-bold">ADMIN</span>)</p>
-      <input id="adminPinInput" type="text" maxlength="20" onkeydown="if(event.key==='Enter') checkAdminPin()" placeholder="ADMIN" class="w-full bg-black/60 border border-white/20 rounded-xl px-4 py-2.5 text-center text-base font-mono uppercase tracking-widest text-white mb-3 focus:outline-none focus:border-amber-500">
+  <!-- 5. Нууц Админ Нэвтрэх Цонх (Зөвхөн Ctrl + Shift + A дарахад нээгдэнэ) -->
+  <div id="adminAuthModal" class="fixed inset-0 z-[60] bg-black/95 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-[#0e1322] border border-amber-500/30 rounded-2xl max-w-xs w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">🛡️</div>
+      <h3 class="text-base font-bold text-white mb-1">Нууц Удирдлагын Хэсэг</h3>
+      <p class="text-xs text-gray-400 mb-4">SHA-256 хамгаалалттай нууц үгээ оруулна уу</p>
+      <input id="adminPinInput" type="password" maxlength="30" onkeydown="if(event.key==='Enter') checkAdminPin()" placeholder="••••••••" class="w-full bg-black/60 border border-white/20 rounded-xl px-4 py-2.5 text-center text-base font-mono tracking-widest text-white mb-3 focus:outline-none focus:border-amber-500">
       <p id="adminPinError" class="text-xs text-red-400 mb-3 hidden">Нууц үг буруу байна!</p>
       <div class="flex gap-2">
         <button type="button" onclick="closeModal('adminAuthModal')" class="flex-1 py-2 rounded-lg bg-white/10 text-gray-300 text-xs font-semibold">Хаах</button>
@@ -278,8 +272,8 @@
     <div class="bg-[#0e1322] border border-white/15 rounded-2xl max-w-5xl w-full p-6 shadow-2xl my-8 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10 shrink-0">
         <div>
-          <h2 class="text-lg font-bold text-white">🛡️ Админ Удирдлагын Төв</h2>
-          <p class="text-xs text-gray-400">Хамгаалалттай кино оруулах (линк шифрлэгдэнэ), постер автоматаар үүсгэх, багц удирдах</p>
+          <h2 class="text-lg font-bold text-white">🛡️ Админ Удирдлагын Төв (Ctrl + Shift + A)</h2>
+          <p class="text-xs text-gray-400">SHA-256 шифрлэгдсэн нууцлалтай удирдлагын самбар</p>
         </div>
         <button type="button" onclick="closeModal('adminPanelModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white">✕</button>
       </div>
@@ -287,7 +281,7 @@
       <div class="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-white/10 shrink-0 text-xs">
         <button type="button" onclick="switchAdminTab('movies')" id="tabBtn_movies" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-amber-500 text-black font-extrabold">🎬 Кино нэмэх (Хамгаалалттай)</button>
         <button type="button" onclick="switchAdminTab('stories')" id="tabBtn_stories" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">📖 Өгүүллэг оруулах</button>
-        <button type="button" onclick="switchAdminTab('vip')" id="tabBtn_vip" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">👑 1 Сар / 3 Сар / 1 Жил & Данс</button>
+        <button type="button" onclick="switchAdminTab('vip')" id="tabBtn_vip" class="admin-tab-btn px-3.5 py-2 rounded-lg bg-white/5 text-gray-300 hover:bg-white/10 font-bold">👑 Багц, SMS Код & Нууц үг</button>
       </div>
 
       <div class="overflow-y-auto flex-1 pr-1 space-y-5 text-xs">
@@ -296,9 +290,6 @@
         <div id="adminTab_movies" class="admin-tab-content space-y-4">
           <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-3">
             <div class="font-bold text-amber-300 text-sm">➕ Шинэ кино оруулах (Линк шифрлэгдэж, постер зураг автоматаар үүснэ)</div>
-            <p class="text-[11px] text-gray-300">
-              🛡️ <b>Хамгаалалтын зөвлөмж:</b> Google Drive дээр видео оруулахдаа <i>Share → Settings (арааны дүрс)</i> руу ороод <b>"Viewers and commenters can see the option to download, print, and copy"</b> гэсэн чагтыг авбал хэн ч татаж чадахгүй болно.
-            </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="text-gray-300 block mb-1">Киноны нэр *</label>
@@ -317,7 +308,7 @@
               </div>
             </div>
             <div>
-              <label class="text-gray-400 block mb-1">Өөрийн постер зураг оруулах (Заавал биш — хоосон орхивол автоматаар үүснэ)</label>
+              <label class="text-gray-400 block mb-1">Өөрийн постер зураг (Заавал биш — хоосон орхивол автоматаар үүснэ)</label>
               <div class="flex flex-col sm:flex-row gap-2">
                 <input id="newMoviePoster" type="text" placeholder="Зургийн линк (https://...)" class="flex-1 bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-white">
                 <input type="file" accept="image/*" onchange="handlePosterFile(event)" class="text-gray-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-white">
@@ -364,7 +355,7 @@
           </div>
         </div>
 
-        <!-- ТАБ 3: 1 Сар / 3 Сар / 1 Жил & Данс -->
+        <!-- ТАБ 3: Багц, SMS Код & SHA-256 Нууц үг -->
         <div id="adminTab_vip" class="admin-tab-content hidden space-y-4">
           <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
             <div>
@@ -382,13 +373,13 @@
                 <input id="cfgPrice_1m" type="text" class="w-full bg-black/50 border border-white/15 rounded px-2.5 py-1.5 text-white font-bold">
               </div>
               <div>
-                <label class="text-gray-400 block mb-1">SMS Нууц код</label>
+                <label class="text-gray-400 block mb-1">Шинэ SMS код (Хоосон орхивол хуучин хэвээр)</label>
                 <div class="flex gap-1">
-                  <input id="cfgCode_1m" type="text" class="w-full bg-black/50 border border-amber-500/40 rounded px-2.5 py-1.5 font-mono text-amber-400 font-bold uppercase">
+                  <input id="cfgCode_1m" type="text" placeholder="Жишээ: VIP1M" class="w-full bg-black/50 border border-amber-500/40 rounded px-2.5 py-1.5 font-mono text-amber-400 font-bold uppercase">
                   <button type="button" onclick="genRandomCode('cfgCode_1m', '1M')" class="px-2 rounded bg-white/10 hover:bg-white/20 text-white">🎲</button>
                 </div>
               </div>
-              <button type="button" onclick="copyPlanSms('1 saryn (30 honog)', 'cfgCode_1m')" class="w-full py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold">📩 1 сарын SMS хуулах</button>
+              <button type="button" onclick="copyPlanSms('1 saryn (30 honog)', 'cfgCode_1m', 'VIP1M')" class="w-full py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold">📩 1 сарын SMS хуулах</button>
             </div>
 
             <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
@@ -398,13 +389,13 @@
                 <input id="cfgPrice_3m" type="text" class="w-full bg-black/50 border border-white/15 rounded px-2.5 py-1.5 text-white font-bold">
               </div>
               <div>
-                <label class="text-gray-400 block mb-1">SMS Нууц код</label>
+                <label class="text-gray-400 block mb-1">Шинэ SMS код</label>
                 <div class="flex gap-1">
-                  <input id="cfgCode_3m" type="text" class="w-full bg-black/50 border border-amber-500/40 rounded px-2.5 py-1.5 font-mono text-amber-400 font-bold uppercase">
+                  <input id="cfgCode_3m" type="text" placeholder="Жишээ: VIP3M" class="w-full bg-black/50 border border-amber-500/40 rounded px-2.5 py-1.5 font-mono text-amber-400 font-bold uppercase">
                   <button type="button" onclick="genRandomCode('cfgCode_3m', '3M')" class="px-2 rounded bg-white/10 hover:bg-white/20 text-white">🎲</button>
                 </div>
               </div>
-              <button type="button" onclick="copyPlanSms('3 saryn (90 honog)', 'cfgCode_3m')" class="w-full py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold">📩 3 сарын SMS хуулах</button>
+              <button type="button" onclick="copyPlanSms('3 saryn (90 honog)', 'cfgCode_3m', 'VIP3M')" class="w-full py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold">📩 3 сарын SMS хуулах</button>
             </div>
 
             <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
@@ -414,18 +405,18 @@
                 <input id="cfgPrice_1y" type="text" class="w-full bg-black/50 border border-white/15 rounded px-2.5 py-1.5 text-white font-bold">
               </div>
               <div>
-                <label class="text-gray-400 block mb-1">SMS Нууц код</label>
+                <label class="text-gray-400 block mb-1">Шинэ SMS код</label>
                 <div class="flex gap-1">
-                  <input id="cfgCode_1y" type="text" class="w-full bg-black/50 border border-amber-500/40 rounded px-2.5 py-1.5 font-mono text-amber-400 font-bold uppercase">
+                  <input id="cfgCode_1y" type="text" placeholder="Жишээ: VIP1Y" class="w-full bg-black/50 border border-amber-500/40 rounded px-2.5 py-1.5 font-mono text-amber-400 font-bold uppercase">
                   <button type="button" onclick="genRandomCode('cfgCode_1y', '1Y')" class="px-2 rounded bg-white/10 hover:bg-white/20 text-white">🎲</button>
                 </div>
               </div>
-              <button type="button" onclick="copyPlanSms('1 jiliin (365 honog)', 'cfgCode_1y')" class="w-full py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold">📩 1 жилийн SMS хуулах</button>
+              <button type="button" onclick="copyPlanSms('1 jiliin (365 honog)', 'cfgCode_1y', 'VIP1Y')" class="w-full py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold">📩 1 жилийн SMS хуулах</button>
             </div>
           </div>
 
           <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-            <div class="font-bold text-white text-sm">🏦 Данс & Админ нууц үг</div>
+            <div class="font-bold text-white text-sm">🏦 Данс & SHA-256 Админ нууц үг солих</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="text-gray-400 block mb-1">Банк</label>
@@ -446,8 +437,8 @@
                 <input type="file" accept="image/*" onchange="uploadQrFile(event)" class="w-full text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-white/10 file:text-white">
               </div>
               <div>
-                <label class="text-amber-400 font-semibold block mb-1">Админ нууц үг солих</label>
-                <input id="cfgAdminPin" type="text" maxlength="20" class="w-full bg-black/40 border border-amber-500/40 rounded px-3 py-2 text-white font-mono uppercase">
+                <label class="text-amber-400 font-semibold block mb-1">Шинэ админ нууц үг (SHA-256 шифрлэгдэнэ)</label>
+                <input id="cfgAdminPin" type="password" maxlength="30" placeholder="Солих бол шинэ нууц үг бичнэ үү..." class="w-full bg-black/40 border border-amber-500/40 rounded px-3 py-2 text-white font-mono">
               </div>
             </div>
           </div>
@@ -464,14 +455,40 @@
   </div>
 
   <script>
-    // Хөгжүүлэгчийн цонх, эх код харах болон хуулах товчлууруудыг хаах
+    // SHA-256 Криптограф шифрлэгч
+    async function sha256Hex(text) {
+      const msgBuffer = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Гар утаснаас орох үед лого дээр 7 удаа дарахад админ цонх нээгдэнэ
+    let secretTapCount = 0, secretTapTimer = null;
+    function handleSecretLogoTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 7) {
+        secretTapCount = 0;
+        openAdminAuth();
+      } else {
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+        resetHome();
+      }
+    }
+
+    // Ctrl + Shift + A (болон Alt + Shift + A) товчлуурын хослолоор Админ цонх нээх + F12 хаах
     document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.altKey) && e.shiftKey && e.key.toUpperCase() === 'A') {
+        e.preventDefault();
+        openAdminAuth();
+        return false;
+      }
       if (e.key === 'F12') { e.preventDefault(); return false; }
       if (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) { e.preventDefault(); return false; }
       if (e.ctrlKey && ['u', 's'].includes(e.key.toLowerCase())) { e.preventDefault(); return false; }
     });
 
-    // Линк шифрлэх / тайлах (Ил харагдахаас сэргийлнэ)
     function encodeSecretUrl(url) {
       if (!url) return "";
       if (url.startsWith("ENC:")) return url;
@@ -513,13 +530,13 @@
     ];
 
     const DEFAULT_CFG = {
-      pin: "ADMIN",
+      pinHash: "",
       price_1m: "4,900₮",
-      code_1m: "VIP1M",
+      hash_1m: "",
       price_3m: "11,900₮",
-      code_3m: "VIP3M",
+      hash_3m: "",
       price_1y: "39,000₮",
-      code_1y: "VIP1Y",
+      hash_1y: "",
       bankName: "Голомт Банк",
       accountNum: "150015002205208876",
       accountHolder: "MongolFlix",
@@ -536,11 +553,22 @@
       || JSON.parse(localStorage.getItem('mf_stories_v1'))
       || DEFAULT_STORIES;
 
-    let config = { ...DEFAULT_CFG, ...(JSON.parse(localStorage.getItem('mf_duration_cfg_v1')) || {}) };
+    let config = { ...DEFAULT_CFG, ...(JSON.parse(localStorage.getItem('mf_secure_cfg_v1')) || {}) };
     let adminBypass = localStorage.getItem('mf_admin_bypass') === 'true';
     let showAllState = { vip: false, stories: false, free: false };
     let selectedPlanKey = '1m';
     let uploadedPosterData = "";
+    let failedAdminAttempts = 0, adminLockUntil = 0;
+
+    // Анхны SHA-256 түлхүүрүүдийг санах ойд бэлдэх
+    async function initSecurityHashes() {
+      let changed = false;
+      if (!config.pinHash) { config.pinHash = await sha256Hex(atob("QURNSU4=")); changed = true; }
+      if (!config.hash_1m) { config.hash_1m = await sha256Hex(atob("VklQMU0=")); changed = true; }
+      if (!config.hash_3m) { config.hash_3m = await sha256Hex(atob("VklQM00=")); changed = true; }
+      if (!config.hash_1y) { config.hash_1y = await sha256Hex(atob("VklQMVk=")); changed = true; }
+      if (changed) localStorage.setItem('mf_secure_cfg_v1', JSON.stringify(config));
+    }
 
     function generateAutoPoster(title, isVip) {
       const canvas = document.createElement('canvas');
@@ -633,39 +661,24 @@
 
       const driveId = extractDriveId(cleanUrl);
       if (driveId) {
-        return {
-          type: 'iframe',
-          embedUrl: `https://drive.google.com/file/d/${driveId}/preview?rm=minimal`
-        };
+        return { type: 'iframe', embedUrl: `https://drive.google.com/file/d/${driveId}/preview?rm=minimal` };
       }
 
       const ytId = extractYoutubeId(cleanUrl);
       if (ytId) {
-        return {
-          type: 'iframe',
-          embedUrl: `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
-        };
+        return { type: 'iframe', embedUrl: `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1` };
       }
 
       if (cleanUrl.includes('vimeo.com/')) {
         const vId = cleanUrl.split('vimeo.com/')[1].split('/')[0].split('?')[0];
-        return {
-          type: 'iframe',
-          embedUrl: `https://player.vimeo.com/video/${vId}?autoplay=1`
-        };
+        return { type: 'iframe', embedUrl: `https://player.vimeo.com/video/${vId}?autoplay=1` };
       }
 
       if (cleanUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-        return {
-          type: 'video',
-          embedUrl: cleanUrl
-        };
+        return { type: 'video', embedUrl: cleanUrl };
       }
 
-      return {
-        type: 'iframe',
-        embedUrl: cleanUrl
-      };
+      return { type: 'iframe', embedUrl: cleanUrl };
     }
 
     function resetHome() {
@@ -712,21 +725,17 @@
     function updateUiState() {
       const headerBtn = document.getElementById('vipHeaderBtn');
       const headerText = document.getElementById('vipHeaderText');
-      const loginLabel = document.getElementById('loginBtnLabel');
       const vipSt = getVipStatus();
 
       if (adminBypass) {
         headerText.textContent = "АДМИН ГОРИМ";
         headerBtn.className = "px-3.5 py-2 rounded-lg bg-red-600 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
-        loginLabel.textContent = "Админ";
       } else if (vipSt.active) {
         headerText.textContent = `VIP (${vipSt.daysLeft} хоног)`;
         headerBtn.className = "px-3.5 py-2 rounded-lg bg-emerald-500 text-black font-extrabold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer";
-        loginLabel.textContent = "VIP Эрхтэй";
       } else {
         headerText.textContent = "БАГЦ АВАХ";
         headerBtn.className = "px-3.5 py-2 rounded-lg bg-white hover:bg-gray-200 text-black font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shadow cursor-pointer";
-        loginLabel.textContent = "Нэвтрэх";
       }
 
       document.getElementById('displayPrice_1m').textContent = config.price_1m;
@@ -870,11 +879,6 @@
       openModal('storyReaderModal');
     }
 
-    function openLoginOrAdmin() {
-      if (adminBypass) openAdminPanel();
-      else openAdminAuth();
-    }
-
     function openVipModal() {
       const vipSt = getVipStatus();
       const box = document.getElementById('activeVipBox');
@@ -892,15 +896,18 @@
       setTimeout(() => document.getElementById('unlockCodeInput').focus(), 100);
     }
 
-    function verifyUnlockCode() {
+    // SHA-256 кодоор VIP эрх шалгах
+    async function verifyUnlockCode() {
       const entered = document.getElementById('unlockCodeInput').value.trim().toUpperCase();
+      if (!entered) return;
+      const enteredHash = await sha256Hex(entered);
       let days = 0, label = "";
 
-      if (entered === (config.code_1m || "VIP1M").trim().toUpperCase()) {
+      if (enteredHash === config.hash_1m) {
         days = 30; label = "1 Сарын VIP Багц";
-      } else if (entered === (config.code_3m || "VIP3M").trim().toUpperCase()) {
+      } else if (enteredHash === config.hash_3m) {
         days = 90; label = "3 Сарын VIP Багц";
-      } else if (entered === (config.code_1y || "VIP1Y").trim().toUpperCase()) {
+      } else if (enteredHash === config.hash_1y) {
         days = 365; label = "1 Жилийн VIP Багц";
       }
 
@@ -925,6 +932,7 @@
       closeModal('vipModal');
     }
 
+    // Нууц Админ Нэвтрэх (Ctrl + Shift + A)
     function openAdminAuth() {
       document.getElementById('adminPinError').classList.add('hidden');
       document.getElementById('adminPinInput').value = '';
@@ -932,14 +940,33 @@
       setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
     }
 
-    function checkAdminPin() {
+    async function checkAdminPin() {
+      const errEl = document.getElementById('adminPinError');
+      if (Date.now() < adminLockUntil) {
+        const sec = Math.ceil((adminLockUntil - Date.now()) / 1000);
+        errEl.textContent = `Хэт олон буруу оролдлого! ${sec} сек хүлээнэ үү.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       const entered = document.getElementById('adminPinInput').value.trim().toUpperCase();
-      const currentPass = (config.pin || "ADMIN").trim().toUpperCase();
-      if (entered === currentPass) {
+      if (!entered) return;
+      const enteredHash = await sha256Hex(entered);
+
+      if (enteredHash === config.pinHash) {
+        failedAdminAttempts = 0;
         closeModal('adminAuthModal');
         openAdminPanel();
       } else {
-        document.getElementById('adminPinError').classList.remove('hidden');
+        failedAdminAttempts++;
+        if (failedAdminAttempts >= 5) {
+          adminLockUntil = Date.now() + 30000;
+          failedAdminAttempts = 0;
+          errEl.textContent = "5 удаа буруу хийлээ. 30 секунд түгжигдлээ!";
+        } else {
+          errEl.textContent = `Нууц үг буруу байна! (${5 - failedAdminAttempts} оролдлого үлдлээ)`;
+        }
+        errEl.classList.remove('hidden');
       }
     }
 
@@ -955,16 +982,16 @@
 
     function openAdminPanel() {
       document.getElementById('cfgPrice_1m').value = config.price_1m;
-      document.getElementById('cfgCode_1m').value = config.code_1m;
       document.getElementById('cfgPrice_3m').value = config.price_3m;
-      document.getElementById('cfgCode_3m').value = config.code_3m;
       document.getElementById('cfgPrice_1y').value = config.price_1y;
-      document.getElementById('cfgCode_1y').value = config.code_1y;
+      document.getElementById('cfgCode_1m').value = '';
+      document.getElementById('cfgCode_3m').value = '';
+      document.getElementById('cfgCode_1y').value = '';
+      document.getElementById('cfgAdminPin').value = '';
 
       document.getElementById('cfgBankName').value = config.bankName;
       document.getElementById('cfgAccountNum').value = config.accountNum;
       document.getElementById('cfgAccountHolder').value = config.accountHolder;
-      document.getElementById('cfgAdminPin').value = config.pin;
 
       updateAdminBypassBtn();
       renderAdminMoviesList();
@@ -975,15 +1002,16 @@
     function genRandomCode(inputId, suffix) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let res = "VIP";
-      for (let i = 0; i < 3; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      for (let i = 0; i < 4; i++) res += chars[Math.floor(Math.random() * chars.length)];
       document.getElementById(inputId).value = res + suffix;
     }
 
-    function copyPlanSms(planLabel, codeInputId) {
-      const code = document.getElementById(codeInputId).value.trim().toUpperCase();
+    function copyPlanSms(planLabel, codeInputId, fallbackCode) {
+      const typed = document.getElementById(codeInputId).value.trim().toUpperCase();
+      const code = typed || fallbackCode;
       const msg = `MONGOLFLIX.MN: Tanii ${planLabel} VIP bagts idevhjlee. Tsooj tailah nuuts kod: ${code}`;
       navigator.clipboard.writeText(msg);
-      alert("Мессеж хуулагдлаа:\n\n" + msg);
+      alert("Мессеж хуулагдлаа (Шинэ код бичсэн бол 'Хадгалах' товчийг заавал дарна уу):\n\n" + msg);
     }
 
     function handlePosterFile(e) {
@@ -1046,7 +1074,7 @@
         localStorage.setItem('mf_blur_movies_v1', JSON.stringify(movies));
         renderAdminMoviesList();
         renderPage();
-        alert(`"${m.title}" киноны линк шифрлэгдэж, хамгаалалттайгаар хадгалагдлаа!`);
+        alert(`"${m.title}" киноны линк шифрлэгдэж хадгалагдлаа!`);
       }
     }
 
@@ -1143,7 +1171,7 @@
       document.getElementById('newStoryPaidText').value = '';
       renderAdminStoriesList();
       renderPage();
-      alert("Өгүүллэг хуулахаас хамгаалагдсан байдлаар нийтлэгдлээ!");
+      alert("Өгүүллэг нийтлэгдлээ!");
     }
 
     function deleteStory(id) {
@@ -1176,24 +1204,30 @@
       reader.readAsDataURL(file);
     }
 
-    function saveAdminSettings() {
+    async function saveAdminSettings() {
       config.price_1m = document.getElementById('cfgPrice_1m').value.trim() || "4,900₮";
-      config.code_1m = document.getElementById('cfgCode_1m').value.trim().toUpperCase() || "VIP1M";
       config.price_3m = document.getElementById('cfgPrice_3m').value.trim() || "11,900₮";
-      config.code_3m = document.getElementById('cfgCode_3m').value.trim().toUpperCase() || "VIP3M";
       config.price_1y = document.getElementById('cfgPrice_1y').value.trim() || "39,000₮";
-      config.code_1y = document.getElementById('cfgCode_1y').value.trim().toUpperCase() || "VIP1Y";
+
+      const newC1 = document.getElementById('cfgCode_1m').value.trim().toUpperCase();
+      const newC3 = document.getElementById('cfgCode_3m').value.trim().toUpperCase();
+      const newCY = document.getElementById('cfgCode_1y').value.trim().toUpperCase();
+      const newPin = document.getElementById('cfgAdminPin').value.trim().toUpperCase();
+
+      if (newC1) config.hash_1m = await sha256Hex(newC1);
+      if (newC3) config.hash_3m = await sha256Hex(newC3);
+      if (newCY) config.hash_1y = await sha256Hex(newCY);
+      if (newPin) config.pinHash = await sha256Hex(newPin);
 
       config.bankName = document.getElementById('cfgBankName').value.trim() || "Голомт Банк";
       config.accountNum = document.getElementById('cfgAccountNum').value.trim() || "150015002205208876";
       config.accountHolder = document.getElementById('cfgAccountHolder').value.trim() || "MongolFlix";
-      config.pin = document.getElementById('cfgAdminPin').value.trim().toUpperCase() || "ADMIN";
 
-      localStorage.setItem('mf_duration_cfg_v1', JSON.stringify(config));
+      localStorage.setItem('mf_secure_cfg_v1', JSON.stringify(config));
       updateUiState();
       renderPage();
       closeModal('adminPanelModal');
-      alert("Бүх өөрчлөлт хадгалагдлаа!");
+      alert("Бүх өөрчлөлт SHA-256 шифрлэлттэйгээр хадгалагдлаа!");
     }
 
     function openModal(id) {
@@ -1214,8 +1248,10 @@
       }
     }
 
-    updateUiState();
-    renderPage();
+    initSecurityHashes().then(() => {
+      updateUiState();
+      renderPage();
+    });
   </script>
 </body>
 </html>
